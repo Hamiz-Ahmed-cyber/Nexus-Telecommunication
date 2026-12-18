@@ -1,0 +1,45 @@
+@model CustomerListVm
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-person-plus"></i> Register customer</a>
+}
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Name, phone, email or company" aria-label="Search" />
+    <select name="type" class="form-select" aria-label="Type">
+        <option value="">All types</option>
+        <option value="Individual" selected="@(Model.Type == "Individual")">Individual</option>
+        <option value="Corporate" selected="@(Model.Type == "Corporate")">Corporate</option>
+    </select>
+    <button class="nx-btn" type="submit">Search</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Phone</th><th>City</th><th class="text-end">Orders</th><th>Portal login</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Rows)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@c.CustomerId"><strong>@c.FullName</strong></a>
+                            @if (!string.IsNullOrWhiteSpace(c.CompanyName)) { <br /><small class="nx-muted">@c.CompanyName</small> }
+                        </td>
+                        <td><span class="nx-badge nx-badge--@(c.CustomerType == "Corporate" ? "brand" : "neutral")">@c.CustomerType</span></td>
+                        <td>@c.Phone</td>
+                        <td>@c.City</td>
+                        <td class="text-end">@c.OrderCount</td>
+                        <td>@(c.HasLogin ? "Yes" : "Walk-in")</td>
+                        <td class="text-end"><a asp-controller="Orders" asp-action="Create" asp-route-customerId="@c.CustomerId">New order</a></td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">No customers found. <a asp-action="Create">Register one</a>.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

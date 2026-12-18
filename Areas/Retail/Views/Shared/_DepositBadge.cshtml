@@ -1,0 +1,17 @@
+@model RetailOrderRow
+@if (Model.Status == OrderStatus.Cancelled)
+{
+    <span class="nx-muted">-</span>
+}
+else if (Model.Payable <= 0)
+{
+    <span class="nx-badge nx-badge--neutral">No deposit</span>
+}
+else if (Model.Paid >= Model.Payable)
+{
+    <span class="nx-badge nx-badge--ok">Paid @AdminUi.Money(Model.Paid)</span>
+}
+else
+{
+    <span class="nx-badge nx-badge--warn">Due @AdminUi.Money(Model.Payable - Model.Paid)</span>
+}

@@ -1,0 +1,39 @@
+@model List<AdmOutletRow>
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New outlet</a>
+}
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Outlet</th><th>City</th><th>Address</th><th>Phone</th><th>Staff</th><th>Orders</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td><strong>@o.Name</strong></td>
+                        <td>@o.City</td>
+                        <td>@o.Address</td>
+                        <td>@(o.Phone ?? "-")</td>
+                        <td>@o.Employees</td>
+                        <td>@o.Orders</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@o.OutletId">Edit</a>
+                            @if (o.Employees == 0 && o.Orders == 0)
+                            {
+                                <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@o.OutletId"
+                                      onsubmit="return confirm('Delete @o.Name?');">
+                                    <button class="btn btn-link p-0 ms-2 text-danger" type="submit">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">No outlets yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<p class="nx-hint">An outlet with staff or orders cannot be deleted.</p>

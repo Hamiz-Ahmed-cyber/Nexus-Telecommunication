@@ -1,0 +1,67 @@
+@model AdmSettingsPageVm
+<partial name="_SettingsTabs" />
+
+@if (Model.Maintenance.Enabled)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Maintenance mode is ON.</strong> Visitors see the maintenance page. You can still use the Admin area because you are signed in as an admin.
+    </div>
+}
+@if (Model.OpenErrors > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        <strong>@Model.OpenErrors unresolved error@(Model.OpenErrors == 1 ? "" : "s")</strong> in the log.
+        <a asp-controller="ErrorLogs" asp-action="Index">Open the error log</a>
+    </div>
+}
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Company details</h2></div>
+        <div class="nx-panel__body">
+            <form method="post" asp-action="SaveGeneral" autocomplete="off">
+                <div class="mb-3">
+                    <label asp-for="General.CompanyName" class="form-label">Company name</label>
+                    <input asp-for="General.CompanyName" class="form-control" />
+                    <span asp-validation-for="General.CompanyName" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="General.SupportEmail" class="form-label">Support email</label>
+                    <input asp-for="General.SupportEmail" class="form-control" />
+                    <span asp-validation-for="General.SupportEmail" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="General.SupportPhone" class="form-label">Support phone</label>
+                    <input asp-for="General.SupportPhone" class="form-control" />
+                    <span asp-validation-for="General.SupportPhone" class="text-danger"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="General.Address" class="form-label">Address</label>
+                    <input asp-for="General.Address" class="form-control" />
+                    <span asp-validation-for="General.Address" class="text-danger"></span>
+                </div>
+                <button class="nx-btn" type="submit">Save details</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Maintenance mode</h2></div>
+        <div class="nx-panel__body">
+            <form method="post" asp-action="SetMaintenance"
+                  onsubmit="return !document.getElementById('maintOn').checked || confirm('Turn maintenance mode ON? Visitors and customers will be blocked until you turn it off.');">
+                <div class="form-check form-switch mb-3">
+                    <input asp-for="Maintenance.Enabled" class="form-check-input" id="maintOn" role="switch" />
+                    <label asp-for="Maintenance.Enabled" class="form-check-label">Site is under maintenance</label>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Maintenance.Message" class="form-label">Message shown to visitors</label>
+                    <textarea asp-for="Maintenance.Message" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Maintenance.Message" class="text-danger"></span>
+                </div>
+                <button class="nx-btn" type="submit">Save maintenance setting</button>
+            </form>
+            <p class="nx-hint">While it is on, only signed-in admins and the sign-in pages work. Everyone else gets a 503 "back soon" page. Changes take effect immediately.</p>
+        </div>
+    </section>
+</div>

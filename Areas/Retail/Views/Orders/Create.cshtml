@@ -1,0 +1,99 @@
+@model RetailOrderCreateVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-controller="Customers" asp-action="Create"><i class="bi bi-person-plus"></i> New customer</a>
+}
+@{
+    var selectedPlan = Model.Plans.FirstOrDefault(p => p.Id == Model.PlanId);
+}
+
+<form method="post" asp-action="Create" id="order-form" autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="ad-grid">
+        <section class="nx-panel">
+            <div class="nx-panel__head"><h2>Order details</h2></div>
+            <div class="nx-panel__body">
+                <div class="mb-3">
+                    <label class="form-label" for="customerSelect">Customer</label>
+                    <select id="customerSelect" name="CustomerId" class="form-select">
+                        <option value="">Choose a customer</option>
+                        @foreach (var c in Model.Customers)
+                        {
+                            <option value="@c.Id" data-corporate="@(c.Corporate ? "1" : "0")" data-address="@c.Address" selected="@(Model.CustomerId == c.Id)">@c.Text</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CustomerId" class="text-danger"></span>
+                    <div class="form-text">Not listed? <a asp-controller="Customers" asp-action="Create">Register the customer first</a>.</div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-5">
+                        <label class="form-label" for="typeSelect">Service</label>
+                        <select id="typeSelect" class="form-select">
+                            <option value="">All services</option>
+                            @foreach (var t in Model.Types)
+                            {
+                                <option value="@t.Id" data-deposit="@t.Deposit.ToString(System.Globalization.CultureInfo.InvariantCulture)" selected="@(selectedPlan?.TypeId == t.Id)">@t.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-7">
+                        <label class="form-label" for="planSelect">Plan</label>
+                        <select id="planSelect" name="PlanId" class="form-select">
+                            <option value="">Choose a plan</option>
+                            @foreach (var p in Model.Plans)
+                            {
+                                <option value="@p.Id" data-type="@p.TypeId" selected="@(Model.PlanId == p.Id)">@p.Name (@p.Rate)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="PlanId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="connections">Number of connections</label>
+                    <input id="connections" name="Connections" type="number" min="1" max="500" class="form-control" value="@Model.Connections" />
+                    <span asp-validation-for="Connections" class="text-danger"></span>
+                </div>
+                <div class="mb-0">
+                    <label class="form-label" for="address">Installation address</label>
+                    <input id="address" name="InstallationAddress" class="form-control" value="@Model.InstallationAddress" maxlength="200" />
+                    <span asp-validation-for="InstallationAddress" class="text-danger"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="nx-panel">
+            <div class="nx-panel__head"><h2>Deposit</h2></div>
+            <div class="nx-panel__body">
+                <dl class="ad-dl" id="deposit-box">
+                    <dt>Per connection</dt><dd id="dep-each">-</dd>
+                    <dt>Total deposit</dt><dd id="dep-gross">-</dd>
+                    <dt>Corporate discount</dt><dd id="dep-pct">-</dd>
+                    <dt>Payable now</dt><dd><strong id="dep-pay" class="rt-pay">-</strong></dd>
+                </dl>
+                <p class="nx-hint" id="dep-note">Choose a customer and a plan to see the deposit.</p>
+                <hr />
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="collectNow" name="CollectNow" value="true" checked="@Model.CollectNow" />
+                    <label class="form-check-label" for="collectNow">Collect the deposit now</label>
+                </div>
+                <select name="PaymentMethod" class="form-select" aria-label="Payment method">
+                    @foreach (var m in new[] { "Cash", "Card", "Bank transfer" })
+                    {
+                        <option value="@m" selected="@(Model.PaymentMethod == m)">@m</option>
+                    }
+                </select>
+                <p class="nx-hint mt-2">Leave unticked to place the order now and collect later from the order page.</p>
+                <p class="nx-hint mb-0">Outlet: <strong>@(Model.OutletName ?? "none assigned")</strong></p>
+            </div>
+        </section>
+    </div>
+
+    <button class="nx-btn" type="submit">Place order</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <script src="~/js/retail-order.js" asp-append-version="true"></script>
+}

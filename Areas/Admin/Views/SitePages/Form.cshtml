@@ -1,0 +1,38 @@
+@model AdmPageForm
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" autocomplete="off">
+            <input type="hidden" asp-for="SitePageId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label">Page title</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Slug" class="form-label">Address</label>
+                <div class="input-group">
+                    <span class="input-group-text">/info/</span>
+                    <input asp-for="Slug" class="form-control" />
+                </div>
+                <span asp-validation-for="Slug" class="text-danger"></span>
+                <div class="form-text">Lowercase letters, digits and dashes. Changing it breaks old links to this page.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Body" class="form-label">Text</label>
+                <textarea asp-for="Body" class="form-control" rows="14"></textarea>
+                <span asp-validation-for="Body" class="text-danger"></span>
+                <div class="form-text">
+                    Formatting: <code>## Heading</code>, <code>### Smaller heading</code>, <code>- bullet</code>, <code>**bold**</code>.
+                    A blank line starts a new paragraph. HTML is not allowed (it is shown as plain text).
+                </div>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="IsPublished" class="form-check-input" />
+                <label asp-for="IsPublished" class="form-check-label">Visible to visitors</label>
+            </div>
+            <button class="nx-btn" type="submit">@(Model.IsNew ? "Create page" : "Save changes")</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</section>

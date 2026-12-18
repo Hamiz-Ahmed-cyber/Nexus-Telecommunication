@@ -1,0 +1,119 @@
+/* Admin overlay. Loaded AFTER customer.css, reuses its tokens and nx-* classes. */
+.ad-body .nx-sidebar { background: #0b1a24; }
+.ad-body .nx-content { max-width: 1280px; }
+.ad-tag {
+  font-family: var(--nx-font-id); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+  background: var(--nx-amber); color: var(--nx-ink); margin-left: 2px;
+}
+.nx-nav__link.is-soon { opacity: 0.45; cursor: default; }
+.nx-nav__link.is-soon:hover { background: transparent; color: #c9d3da !important; }
+.nx-nav__link em { margin-left: auto; font-size: 0.6875rem; font-style: normal; opacity: 0.8; }
+
+/* KPI cards */
+.ad-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.ad-kpi {
+  position: relative; display: block; padding: 18px 18px 16px; border-radius: 12px;
+  background: var(--nx-surface); border: 1px solid var(--nx-line); text-decoration: none;
+  color: var(--nx-ink) !important; border-top: 4px solid var(--nx-line);
+}
+a.ad-kpi:hover { box-shadow: 0 6px 20px rgba(18, 32, 43, 0.08); }
+.ad-kpi .bi { position: absolute; right: 16px; top: 16px; font-size: 1.4rem; opacity: 0.35; }
+.ad-kpi__n { display: block; font-family: var(--nx-font-head); font-size: 2.1rem; font-weight: 700; line-height: 1.1; }
+.ad-kpi__l { display: block; color: #5b6b76; font-size: 0.875rem; margin-top: 2px; }
+.ad-kpi--brand { border-top-color: var(--nx-green); }
+.ad-kpi--ok { border-top-color: #2e9e5b; }
+.ad-kpi--info { border-top-color: var(--nx-blue); }
+.ad-kpi--warn { border-top-color: var(--nx-amber); }
+.ad-kpi--neutral { border-top-color: var(--nx-line); }
+
+.ad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 20px; }
+.ad-grid > .nx-panel { margin-bottom: 0; }
+
+.ad-todo, .ad-health, .ad-feed, .ad-chips { list-style: none; margin: 0; padding: 0; }
+.ad-todo li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--nx-line); }
+.ad-todo li:last-child { border-bottom: 0; }
+.ad-todo .bi { margin-right: 8px; opacity: 0.6; }
+.ad-health li { display: flex; gap: 12px; padding: 8px 0; align-items: flex-start; }
+.ad-health strong { display: block; }
+.ad-health span { color: #5b6b76; font-size: 0.875rem; }
+.ad-ok { color: #2e9e5b; }
+.ad-bad { color: var(--nx-red); }
+
+.ad-feed li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--nx-line); }
+.ad-feed li:last-child { border-bottom: 0; }
+.ad-feed__text { flex: 1; min-width: 0; }
+.ad-feed time { font-size: 0.8125rem; white-space: nowrap; }
+.ad-feed__icon { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--nx-paper); }
+.ad-feed__icon--brand { background: #dcefe9; color: var(--nx-green); }
+.ad-feed__icon--warn { background: #fbecd0; color: #8a5a0a; }
+.ad-feed__icon--info { background: #dde9f6; color: var(--nx-blue); }
+
+/* filters, tables, forms */
+.ad-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; }
+.ad-filters .form-control, .ad-filters .form-select { width: auto; flex: 1 1 160px; min-width: 140px; }
+.ad-filters input[type="search"] { flex: 2 1 240px; }
+.nx-table th a { color: inherit; text-decoration: none; white-space: nowrap; }
+.nx-table th a:hover { text-decoration: underline; }
+.ad-pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ad-form { max-width: 640px; }
+.ad-dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 0; }
+.ad-dl dt { color: #5b6b76; font-weight: 500; }
+.ad-dl dd { margin: 0; overflow-wrap: anywhere; }
+.ad-actions { display: grid; gap: 12px; justify-items: start; }
+.ad-temp { font-family: var(--nx-font-id); font-size: 1.05rem; padding: 2px 8px; background: #fff; border-radius: 6px; user-select: all; }
+.ad-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-chips li { padding: 6px 10px; border: 1px solid var(--nx-line); border-radius: 8px; background: var(--nx-paper); }
+.nx-btn--danger { background: var(--nx-red); border-color: var(--nx-red); color: #fff; }
+.nx-btn--danger:hover { filter: brightness(0.92); color: #fff; }
+.nx-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+@media (max-width: 575.98px) {
+  .ad-dl { grid-template-columns: 1fr; gap: 2px; }
+  .ad-dl dd { margin-bottom: 8px; }
+}
+
+
+/* ── Admin responsive additions ── */
+
+/* KPI cards already use auto-fit minmax(210px,1fr); ensure good touch targets */
+.ad-kpi {
+  min-height: 90px;
+}
+
+/* Filters wrap & inputs get touch-safe sizing */
+@media (max-width: 767.98px) {
+  .ad-filters {
+    gap: 0.5rem;
+  }
+
+  .ad-filters .form-control,
+  .ad-filters .form-select {
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+
+  /* KPI grid: at least 2 per row on small tablets */
+  .ad-kpis { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+
+  /* ad-grid: single column on small phones */
+  .ad-grid { grid-template-columns: 1fr; gap: 1rem; }
+
+  /* Detail definition list – already collapses to 1 col below 576px; keep it */
+}
+
+@media (max-width: 575.98px) {
+  /* KPI grid: single column on xs */
+  .ad-kpis { grid-template-columns: 1fr; }
+
+  /* ad-actions: full-width buttons */
+  .ad-actions { justify-items: stretch; }
+  .ad-actions .nx-btn { width: 100%; justify-content: center; }
+
+  /* Pager: stack */
+  .ad-pager { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+
+  /* Feed items wrap gracefully */
+  .ad-feed__text { min-width: 0; }
+  .ad-feed__text p { white-space: normal; overflow-wrap: anywhere; }
+}

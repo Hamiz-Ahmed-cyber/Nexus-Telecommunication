@@ -1,0 +1,286 @@
+@model Nexus.ViewModels.CheckoutVm
+@{
+    ViewData["Title"] = "Guest Checkout";
+}
+
+<div class="py-4 nx-fade-in">
+    <div class="row g-4">
+        <!-- Main Form Column -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+                    <div>
+                        <h2 class="h3 fw-bold mb-1">Place Connection Order</h2>
+                        <p class="text-muted mb-0">Fill in your delivery address and service preferences.</p>
+                    </div>
+                    @if (Model.IsAuthenticatedCustomer)
+                    {
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 rounded-pill">
+                            <i class="bi bi-person-check-fill me-1"></i> Logged in Customer
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary border px-3 py-2 rounded-pill">
+                            <i class="bi bi-person me-1"></i> Guest Order
+                        </span>
+                    }
+                </div>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger rounded-3" role="alert">
+                        <strong>Please resolve the following:</strong>
+                        <ul class="mb-0 mt-1 small">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form method="post" asp-controller="Order" asp-action="Checkout" id="checkoutForm">
+                    @Html.AntiForgeryToken()
+
+                    <!-- 1. Service & Plan Selection -->
+                    <h5 class="fw-bold text-dark mb-3">
+                        <span class="badge bg-dark rounded-circle me-1" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;">1</span>
+                        Select Connection & Plan
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold" asp-for="PlanId">Chosen Plan</label>
+                            <select class="form-select form-select-lg" asp-for="PlanId" id="planSelect" asp-items="Model.Plans" required></select>
+                            <span class="text-danger small" asp-validation-for="PlanId"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold" asp-for="NumberOfConnections">Quantity / Lines</label>
+                            <input class="form-control form-control-lg" asp-for="NumberOfConnections" id="connectionsInput" type="number" min="1" max="50" required />
+                            <span class="text-danger small" asp-validation-for="NumberOfConnections"></span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Customer Contact Details -->
+                    <h5 class="fw-bold text-dark mb-3">
+                        <span class="badge bg-dark rounded-circle me-1" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;">2</span>
+                        Customer & Contact Information
+                    </h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" asp-for="FullName"></label>
+                            <input class="form-control" asp-for="FullName" placeholder="e.g. Tariq Mehmood" required />
+                            <span class="text-danger small" asp-validation-for="FullName"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" asp-for="Email"></label>
+                            <input class="form-control" asp-for="Email" type="email" placeholder="tariq@example.com" required />
+                            <span class="text-danger small" asp-validation-for="Email"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" asp-for="Phone"></label>
+                            <input class="form-control" asp-for="Phone" placeholder="0300-1234567" required />
+                            <span class="text-danger small" asp-validation-for="Phone"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" asp-for="CityId">City</label>
+                            <select class="form-select" asp-for="CityId" asp-items="Model.Cities" required>
+                                <option value="">-- Select City --</option>
+                            </select>
+                            <span class="text-danger small" asp-validation-for="CityId"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" asp-for="CustomerType">Account Category</label>
+                            <select class="form-select" asp-for="CustomerType" id="customerTypeSelect">
+                                <option value="Individual">Individual (Residential)</option>
+                                <option value="Corporate">Corporate (Enterprise - 10% Deposit Discount)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="companyFieldGroup" style="display: @(Model.CustomerType == "Corporate" ? "block" : "none");">
+                            <label class="form-label fw-semibold" asp-for="CompanyName"></label>
+                            <input class="form-control" asp-for="CompanyName" placeholder="e.g. Apex Tech Ltd." />
+                            <span class="text-danger small" asp-validation-for="CompanyName"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" asp-for="CustomerAddress">Primary Billing Address</label>
+                            <input class="form-control" asp-for="CustomerAddress" id="customerAddressInput" placeholder="Street, block, house or office number" required />
+                            <span class="text-danger small" asp-validation-for="CustomerAddress"></span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Physical Installation Location -->
+                    <h5 class="fw-bold text-dark mb-3">
+                        <span class="badge bg-dark rounded-circle me-1" style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;">3</span>
+                        Installation Location
+                    </h5>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" asp-for="SameAsCustomerAddress" id="sameAddressCheck" />
+                            <label class="form-check-label" for="sameAddressCheck">
+                                Line installation address is identical to primary address
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-4" id="installationAddressGroup" style="display: @(Model.SameAsCustomerAddress ? "none" : "block");">
+                        <label class="form-label fw-semibold" asp-for="InstallationAddress">Dedicated Installation Address</label>
+                        <input class="form-control" asp-for="InstallationAddress" id="installationAddressInput" placeholder="Specify exact building, floor, room or street" />
+                        <span class="text-danger small" asp-validation-for="InstallationAddress"></span>
+                    </div>
+
+                    <div class="d-none d-lg-block">
+                        <button type="submit" class="nx-btn nx-btn-primary w-100 py-3 fw-bold shadow-sm">
+                            <i class="bi bi-check2-circle me-1"></i> Confirm & Place Order
+                        </button>
+                    </div>
+
+                    <div class="d-lg-none mt-3 mb-2">
+                        <button type="submit" class="nx-btn nx-btn-primary w-100 py-3 fw-bold shadow-sm" style="min-height:52px;">
+                            <i class="bi bi-check2-circle me-1"></i> Confirm &amp; Place Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sticky Summary Column -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-lg-top" style="top: 24px;">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">Order Summary</h4>
+
+                <div class="mb-3">
+                    <span class="badge bg-success mb-2" id="summaryServiceBadge">@Model.SelectedConnectionTypeName</span>
+                    <h5 class="fw-bold mb-1" id="summaryPlanName">@Model.SelectedPlanName</h5>
+                    <div class="text-muted small">
+                        Monthly plan rate: <strong class="text-dark" id="summaryBaseRate">$@Model.PlanBaseRate.ToString("N2")</strong>/@(Model.PlanBillingMode == "Hourly" ? "hr" : "mo")
+                    </div>
+                </div>
+
+                <div class="border-top pt-3 mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Security Deposit / unit:</span>
+                        <span class="fw-semibold" id="summaryUnitDeposit">$@Model.UnitSecurityDeposit.ToString("N2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Connections:</span>
+                        <span class="fw-semibold" id="summaryCount">@Model.NumberOfConnections</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Gross Deposit:</span>
+                        <span class="fw-semibold" id="summaryTotalDeposit">$@Model.TotalSecurityDeposit.ToString("N2")</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success" id="summaryDiscountRow" style="display: @(Model.DiscountPercent > 0 ? "flex" : "none");">
+                        <span>Corporate Discount (@Model.DiscountPercent%):</span>
+                        <span class="fw-semibold" id="summaryDiscountAmount">-$@Model.DiscountAmount.ToString("N2")</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div>
+                            <span class="h5 fw-bold d-block mb-0">Deposit Payable:</span>
+                            <small class="text-muted" style="font-size: 0.75rem;">100% Refundable on hardware return</small>
+                        </div>
+                        <span class="h4 fw-bold text-success mb-0" id="summaryPayable">$@Model.DepositPayable.ToString("N2")</span>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 small text-muted mb-3">
+                    <div class="d-flex mb-2">
+                        <i class="bi bi-shield-check text-success fs-5 me-2 flex-shrink-0"></i>
+                        <span><strong>No advance payment required today.</strong> Security deposit is collected only after feasibility approval.</span>
+                    </div>
+                    <div class="d-flex">
+                        <i class="bi bi-clock-history text-primary fs-5 me-2 flex-shrink-0"></i>
+                        <span>Technician feasibility check scheduled within 24–48 hours.</span>
+                    </div>
+                </div>
+
+                @if (!Model.IsAuthenticatedCustomer)
+                {
+                    <div class="text-center pt-2">
+                        <small class="text-muted">Already have a Nexus account?</small>
+                        <a class="fw-semibold small d-block" asp-controller="Account" asp-action="Login">Sign in to use your profile</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const planSelect = document.getElementById('planSelect');
+        const connectionsInput = document.getElementById('connectionsInput');
+        const customerTypeSelect = document.getElementById('customerTypeSelect');
+        const companyGroup = document.getElementById('companyFieldGroup');
+        const sameAddressCheck = document.getElementById('sameAddressCheck');
+        const installGroup = document.getElementById('installationAddressGroup');
+        const installInput = document.getElementById('installationAddressInput');
+        const customerAddressInput = document.getElementById('customerAddressInput');
+
+        // Address synchronization
+        sameAddressCheck.addEventListener('change', function() {
+            if (this.checked) {
+                installGroup.style.display = 'none';
+                installInput.value = customerAddressInput.value;
+            } else {
+                installGroup.style.display = 'block';
+            }
+        });
+
+        customerAddressInput.addEventListener('input', function() {
+            if (sameAddressCheck.checked) {
+                installInput.value = this.value;
+            }
+        });
+
+        // Corporate toggle
+        customerTypeSelect.addEventListener('change', function() {
+            if (this.value === 'Corporate') {
+                companyGroup.style.display = 'block';
+            } else {
+                companyGroup.style.display = 'none';
+            }
+            recalculateSummary();
+        });
+
+        // Price recalculation
+        planSelect.addEventListener('change', recalculateSummary);
+        connectionsInput.addEventListener('input', recalculateSummary);
+
+        async function recalculateSummary() {
+            const planId = planSelect.value;
+            const count = parseInt(connectionsInput.value) || 1;
+            const customerType = customerTypeSelect.value;
+
+            if (!planId) return;
+
+            try {
+                const response = await fetch(`/Order/CalculatePriceJson?planId=${planId}&customerType=${encodeURIComponent(customerType)}&count=${count}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        document.getElementById('summaryPlanName').textContent = data.planName;
+                        document.getElementById('summaryServiceBadge').textContent = data.connectionType;
+                        document.getElementById('summaryBaseRate').textContent = '$' + data.baseRate.toFixed(2);
+                        document.getElementById('summaryUnitDeposit').textContent = '$' + data.unitDeposit.toFixed(2);
+                        document.getElementById('summaryCount').textContent = count;
+                        document.getElementById('summaryTotalDeposit').textContent = '$' + data.totalDeposit.toFixed(2);
+
+                        const discountRow = document.getElementById('summaryDiscountRow');
+                        if (data.discountPercent > 0) {
+                            discountRow.style.display = 'flex';
+                            discountRow.firstElementChild.textContent = `Corporate Discount (${data.discountPercent}%):`;
+                            document.getElementById('summaryDiscountAmount').textContent = '-$' + data.discountAmount.toFixed(2);
+                        } else {
+                            discountRow.style.display = 'none';
+                        }
+
+                        document.getElementById('summaryPayable').textContent = '$' + data.depositPayable.toFixed(2);
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to update summary price", err);
+            }
+        }
+    </script>
+}

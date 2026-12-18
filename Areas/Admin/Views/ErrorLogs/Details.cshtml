@@ -1,0 +1,31 @@
+@model AdmErrorDetailsVm
+@{
+    var r = Model.Row;
+}
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Index"><i class="bi bi-arrow-left"></i> Error log</a>
+    <form class="d-inline" method="post" asp-action="SetResolved" asp-route-id="@r.ErrorLogId">
+        <input type="hidden" name="resolved" value="@(r.IsResolved ? "false" : "true")" />
+        <button class="nx-btn" type="submit">@(r.IsResolved ? "Reopen" : "Mark resolved")</button>
+    </form>
+}
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>@r.ExceptionType</h2></div>
+    <div class="nx-panel__body">
+        <dl class="ad-dl">
+            <dt>When (UTC)</dt><dd>@AdminUi.When(r.OccurredAt)</dd>
+            <dt>Request</dt><dd>@r.HttpMethod <code>@r.Path</code></dd>
+            <dt>User</dt><dd>@r.Username</dd>
+            <dt>IP address</dt><dd>@(Model.IpAddress ?? "-")</dd>
+            <dt>Status</dt><dd><span class="nx-badge nx-badge--@(r.IsResolved ? "ok" : "bad")">@(r.IsResolved ? "Resolved" : "Open")</span></dd>
+            <dt>Message</dt><dd>@r.Message</dd>
+        </dl>
+    </div>
+</section>
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Stack trace</h2></div>
+    <div class="nx-panel__body">
+        <pre class="mb-0" style="white-space:pre-wrap;word-break:break-word;font-size:.85rem">@(Model.StackTrace ?? "Not recorded.")</pre>
+    </div>
+</section>
+<p class="nx-hint">Read the stack trace from the top: the first line that names one of your own files and a line number is usually where to look.</p>

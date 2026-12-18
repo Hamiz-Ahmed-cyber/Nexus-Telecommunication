@@ -1,0 +1,114 @@
+@model Nexus.ViewModels.OrderConfirmationVm
+@{
+    ViewData["Title"] = $"Order Confirmed - {Model.OrderId}";
+}
+
+<div class="py-5 nx-fade-in" style="max-width: 860px; margin: 0 auto;">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <!-- Header Banner -->
+        <div class="p-5 text-white text-center" style="background: linear-gradient(135deg, #0f5c4d 0%, #0a4438 100%);">
+            <div class="d-inline-flex align-items-center justify-content-center bg-white text-success rounded-circle shadow-sm mb-3" style="width: 72px; height: 72px;">
+                <i class="bi bi-check-lg display-5 fw-bold"></i>
+            </div>
+            <h1 class="h2 fw-bold mb-1">Thank you! Your Order is Placed</h1>
+            <p class="text-light opacity-90 mb-3">We have received your connection request and our engineering team has been notified.</p>
+            <div class="d-inline-block bg-white bg-opacity-20 backdrop-blur px-4 py-2 rounded-pill border border-light border-opacity-25">
+                <span class="text-secondary me-2">Your Order ID:</span>
+                <strong class="font-monospace text-warning fs-5">@Model.OrderId</strong>
+            </div>
+        </div>
+
+        <div class="p-4 p-md-5 bg-white">
+            <!-- Progress Tracker -->
+            <div class="mb-5">
+                <h5 class="fw-bold mb-3 text-muted text-uppercase small" style="letter-spacing: 0.05em;">Current Order Status</h5>
+                <div class="p-3 bg-light rounded-4">
+                    <partial name="~/Areas/Customer/Views/Shared/_OrderPath.cshtml" model="Model.Status" />
+                </div>
+            </div>
+
+            <!-- Order Details Grid -->
+            <h5 class="fw-bold mb-3 text-muted text-uppercase small" style="letter-spacing: 0.05em;">Order Details</h5>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered mb-0 align-middle">
+                    <tbody>
+                        <tr>
+                            <th class="bg-light w-25">Service & Plan</th>
+                            <td>
+                                <strong>@Model.PlanName</strong>
+                                <span class="badge bg-secondary ms-2">@Model.ConnectionTypeName</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Customer Name</th>
+                            <td>@Model.CustomerName</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Contact Info</th>
+                            <td>@Model.Phone &bull; @Model.Email</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Installation Address</th>
+                            <td>@Model.InstallationAddress</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Lines / Connections</th>
+                            <td>@Model.NumberOfConnections connection(s)</td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Security Deposit</th>
+                            <td>
+                                <strong class="text-success fs-5">$@Model.DepositPayable.ToString("N2")</strong>
+                                <span class="text-muted small ms-2">(Payable upon successful line feasibility)</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="bg-light">Placed On</th>
+                            <td>@Model.OrderDate.ToString("dd MMM yyyy, hh:mm tt") UTC</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- What happens next? -->
+            <div class="p-4 rounded-4 mb-4" style="background-color: #f7faf8; border-left: 4px solid #0f5c4d;">
+                <h5 class="fw-bold mb-2"><i class="bi bi-info-circle text-success me-2"></i>What Happens Next?</h5>
+                <ol class="mb-0 text-muted ps-3 small lh-lg">
+                    <li><strong>Technician Feasibility Check:</strong> A field engineer checks copper/optical cable distance and terminal port availability for your address.</li>
+                    <li><strong>Deposit & Approval:</strong> Once verified, you will be notified to confirm and pay your refundable deposit.</li>
+                    <li><strong>Hardware Installation:</strong> Technicians install the line, test modem/router speeds, and hand over your active 16-character Account ID.</li>
+                </ol>
+            </div>
+
+            <!-- Guest CTA Box -->
+            @if (Model.IsGuest)
+            {
+                <div class="card border border-warning bg-warning bg-opacity-10 rounded-4 p-4 mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="fw-bold text-dark mb-1"><i class="bi bi-person-plus text-warning me-2"></i>Turn this order into a Customer Account</h5>
+                            <p class="text-muted small mb-md-0">
+                                Create a password to access the Nexus Customer Panel, view all your future orders, download invoices, and manage connections.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a asp-controller="Account" asp-action="Register" class="btn btn-dark fw-bold px-4">
+                                Create Account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap gap-3 justify-content-center pt-2">
+                <a asp-controller="Order" asp-action="Track" asp-route-id="@Model.OrderId" class="btn btn-success px-4 py-2 fw-bold">
+                    <i class="bi bi-geo-alt me-1"></i> Track This Order Live
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                    <i class="bi bi-arrow-left me-1"></i> Return to Storefront
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

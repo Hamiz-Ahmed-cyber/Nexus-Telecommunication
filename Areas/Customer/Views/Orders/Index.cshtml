@@ -1,0 +1,72 @@
+@model List<OrderRow>
+@{
+    ViewData["Title"] = "My Orders";
+    ViewData["Subtitle"] = "Every connection order placed under your account, newest first.";
+}
+@section PageActions {
+    <a class="nx-btn" asp-area="Customer" asp-controller="Orders" asp-action="Create">
+        <i class="bi bi-plus-lg"></i> Place an order
+    </a>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="nx-note nx-note--ok mb-4" role="status">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<section class="nx-panel">
+    @if (Model == null || Model.Count == 0)
+    {
+        <partial name="_EmptyState" model='new EmptyStateVm("bi-receipt", "No orders placed yet", "Ready for high-speed connectivity? Pick an optical broadband, dial-up, or landline plan.", "Place an order", "Orders", "Create")' />
+    }
+    else
+    {
+        <div class="nx-panel__head">
+            <h2>Order History (@Model.Count)</h2>
+            <span class="nx-muted">All active & past connection requests</span>
+        </div>
+        <div class="nx-scroll nx-table-responsive">
+            <table class="nx-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Service Type</th>
+                        <th>Plan Name</th>
+                        <th>Connections</th>
+                        <th>Installation Address</th>
+                        <th>Deposit Payable</th>
+                        <th>Date Placed</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a class="nx-id fw-bold text-success" asp-area="Customer" asp-controller="Track" asp-action="Index" asp-route-id="@o.OrderId">
+                                    @o.OrderId
+                                </a>
+                            </td>
+                            <td>@o.ConnectionType</td>
+                            <td><span class="fw-semibold">@o.PlanName</span></td>
+                            <td>@o.Connections line(s)</td>
+                            <td><span class="text-truncate d-inline-block" style="max-width: 200px;" title="@o.InstallationAddress">@o.InstallationAddress</span></td>
+                            <td><span class="fw-bold">@o.DepositPayable.Money()</span></td>
+                            <td>@o.OrderDate.ShortDate()</td>
+                            <td><partial name="_StatusBadge" model="o.Status" /></td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-success" asp-area="Customer" asp-controller="Track" asp-action="Index" asp-route-id="@o.OrderId">
+                                    <i class="bi bi-geo-alt"></i> Track
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

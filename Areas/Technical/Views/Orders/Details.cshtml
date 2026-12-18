@@ -1,0 +1,179 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model TechOrderDetailsVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Index"><i class="bi bi-arrow-left"></i> Work queue</a>
+}
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head">
+            <h2>Order <span class="nx-id">@Model.OrderId</span></h2>
+            <partial name="~/Areas/Admin/Views/Shared/_OrderBadge.cshtml" model="Model.Status" />
+        </div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Customer</dt><dd>@Model.CustomerName (@Model.CustomerPhone)</dd>
+                <dt>Service</dt><dd>@Model.TypeName, @Model.PlanName</dd>
+                <dt>Connections</dt><dd>@Model.Connections</dd>
+                <dt>Site address</dt><dd>@Model.InstallationAddress</dd>
+                <dt>City</dt><dd>@Model.CustomerCity</dd>
+                <dt>Placed</dt><dd>@AdminUi.When(Model.OrderDate)</dd>
+                <dt>Visit</dt>
+                <dd>
+                    @if (Model.ScheduledDate is DateTime d)
+                    {
+                        @d.ToString("dd MMM yyyy, HH:mm") <small class="nx-muted">(local)</small>
+                        <br /><small>Technician: @(Model.Technician ?? "none")</small>
+                    }
+                    else { <span class="nx-muted">not booked</span> }
+                </dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Next step</h2></div>
+        <div class="nx-panel__body ad-actions">
+            @if (Model.CanCheck)
+            {
+                <a class="nx-btn" asp-controller="Feasibility" asp-action="Create" asp-route-orderId="@Model.OrderId">
+                    <i class="bi bi-geo-alt"></i> @(Model.Status == OrderStatus.Feasible || Model.Status == OrderStatus.NotFeasible ? "Re-check feasibility" : "Record feasibility check")
+                </a>
+            }
+            @if (Model.CanProvision)
+            {
+                <a class="nx-btn" asp-controller="Provisioning" asp-action="Create" asp-route-orderId="@Model.OrderId">
+                    <i class="bi bi-diagram-3"></i> Provision connection
+                </a>
+            }
+            @if (Model.Status == OrderStatus.Provisioning && Model.Accounts.Any(a => a.Status != ConnectionStatus.Active))
+            {
+                <form method="post" asp-controller="Connections" asp-action="ActivateAll" asp-route-orderId="@Model.OrderId"
+                      onsubmit="return confirm('Activate all connections of this order? Do this only after the installation is done.');">
+                    <button class="nx-btn" type="submit"><i class="bi bi-lightning-charge"></i> Activate all connections</button>
+                </form>
+            }
+            @if (!Model.CanCheck && !Model.CanProvision && Model.Status != OrderStatus.Provisioning)
+            {
+                <p class="nx-muted mb-0">No technical step is open for this order.</p>
+            }
+
+            @if (Model.ManualMoves.Count > 0)
+            {
+                <hr class="w-100" />
+                <form method="post" asp-action="ChangeStatus" asp-route-id="@Model.OrderId" class="w-100">
+                    <label class="form-label" for="newStatus">Move this order back to</label>
+                    <div class="tc-inline">
+                        <select id="newStatus" name="newStatus" class="form-select" asp-items="Model.ManualMoves"></select>
+                        <input name="remarks" class="form-control" maxlength="200" placeholder="Remark (required)" />
+                        <button class="nx-btn nx-btn--ghost" type="submit">Move</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </section>
+</div>
+
+@if (Model.CanSchedule)
+{
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Book the installation visit</h2></div>
+        <div class="nx-panel__body">
+            <form method="post" asp-action="Schedule" asp-route-id="@Model.OrderId" class="tc-inline">
+                <div>
+                    <label class="form-label" for="when">Date and time (local)</label>
+                    <input id="when" name="when" type="datetime-local" class="form-control" value="@Model.ScheduledDate?.ToString("yyyy-MM-ddTHH:mm")" />
+                </div>
+                <div>
+                    <label class="form-label" for="technicianId">Technician</label>
+                    <select id="technicianId" name="technicianId" class="form-select">
+                        <option value="">Choose</option>
+                        @foreach (var t in Model.Technicians)
+                        {
+                            <option value="@t.Value">@t.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="align-self-end"><button class="nx-btn" type="submit">Save booking</button></div>
+            </form>
+        </div>
+    </section>
+}
+
+@if (Model.Accounts.Count > 0)
+{
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Connections</h2></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>Account ID</th><th>City</th><th>Equipment</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.Accounts)
+                    {
+                        <tr>
+                            <td><a class="nx-id" asp-controller="Connections" asp-action="Details" asp-route-id="@a.AccountId">@a.AccountId</a></td>
+                            <td>@a.City</td>
+                            <td>@(a.Equipment ?? "none")</td>
+                            <td><partial name="_ConnBadge" model="a.Status" /></td>
+                            <td class="text-end">
+                                @if (a.Status != ConnectionStatus.Active)
+                                {
+                                    <form method="post" asp-controller="Connections" asp-action="Activate" asp-route-id="@a.AccountId" class="d-inline">
+                                        <input type="hidden" name="returnTo" value="order" />
+                                        <button class="nx-btn" type="submit">Activate</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Feasibility checks</h2></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>Technician</th><th>Distance</th><th>Server free</th><th>Verdict</th><th>Remarks</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Checks)
+                {
+                    <tr>
+                        <td>@AdminUi.When(c.When)</td>
+                        <td>@c.Technician</td>
+                        <td>@c.DistanceKm.ToString("0.##") km</td>
+                        <td>@(c.ServerAvailable ? "Yes" : "No")</td>
+                        <td><span class="nx-badge nx-badge--@(c.IsFeasible ? "ok" : "bad")">@(c.IsFeasible ? "Feasible" : "Not feasible")</span></td>
+                        <td>@c.Remarks</td>
+                    </tr>
+                }
+                @if (Model.Checks.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-3">No check recorded yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Status history</h2></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>From</th><th>To</th><th>By</th><th>Remarks</th></tr></thead>
+            <tbody>
+                @foreach (var h in Model.History)
+                {
+                    <tr><td>@AdminUi.When(h.When)</td><td>@(h.Old ?? "-")</td><td><strong>@h.New</strong></td><td>@h.By</td><td>@h.Remarks</td></tr>
+                }
+                @if (Model.History.Count == 0)
+                {
+                    <tr><td colspan="5" class="nx-muted text-center py-3">No history yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,96 @@
+@model AccCustomerDetailsVm
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Customer</h2></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Name</dt><dd>@Model.FullName</dd>
+                <dt>Type</dt><dd>@Model.Type@(string.IsNullOrWhiteSpace(Model.Company) ? "" : " - " + Model.Company)</dd>
+                <dt>Phone</dt><dd>@Model.Phone</dd>
+                <dt>Email</dt><dd>@(Model.Email ?? "none")</dd>
+                <dt>Address</dt><dd>@Model.Address, @Model.City</dd>
+                <dt>Active connections</dt><dd>@Model.ActiveConnections</dd>
+                <dt>Owes on bills</dt><dd><strong>@AccUi.Money(Model.Outstanding)</strong></dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Deposits</h2></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>Order</th><th>Service</th><th class="text-end">Payable</th><th class="text-end">Paid</th><th class="text-end">Balance</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Deposits)
+                    {
+                        <tr>
+                            <td><span class="nx-id">@d.OrderId</span></td>
+                            <td>@d.TypeName x @d.Connections</td>
+                            <td class="text-end ac-money">@AccUi.Money(d.Payable)</td>
+                            <td class="text-end ac-money">@AccUi.Money(d.Paid)</td>
+                            <td class="text-end ac-money">@AccUi.Money(d.Balance)</td>
+                        </tr>
+                    }
+                    @if (Model.Deposits.Count == 0)
+                    {
+                        <tr><td colspan="5" class="nx-muted text-center py-4">No orders.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Bills</h2></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Invoice</th><th>Account</th><th>Month</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Balance</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Invoices)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-controller="Invoices" asp-action="Details" asp-route-id="@i.InvoiceId">#@i.InvoiceId</a></td>
+                        <td><span class="nx-id">@i.AccountId</span></td>
+                        <td>@AccUi.Month(i.BillingMonth)</td>
+                        <td>@AccUi.Day(i.DueDate)</td>
+                        <td class="text-end ac-money">@AccUi.Money(i.Total)</td>
+                        <td class="text-end ac-money">@AccUi.Money(i.Balance)</td>
+                        <td><partial name="_InvoiceBadge" model="i.Status" /></td>
+                    </tr>
+                }
+                @if (Model.Invoices.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">No bills yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Payments</h2></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When</th><th>For</th><th>Reference</th><th>Method</th><th class="text-end">Amount</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.Payments)
+                {
+                    <tr>
+                        <td>@AdminUi.When(p.PaidAt)</td>
+                        <td>@AccUi.TypeLabel(p.Type)</td>
+                        <td>@(p.OrderId ?? ("Invoice #" + p.InvoiceId))</td>
+                        <td>@p.Method</td>
+                        <td class="text-end ac-money">@AccUi.Money(p.Amount)</td>
+                        <td class="text-end"><a asp-controller="Payments" asp-action="Receipt" asp-route-id="@p.PaymentId" target="_blank" rel="noopener">Receipt</a></td>
+                    </tr>
+                }
+                @if (Model.Payments.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-4">No payments yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

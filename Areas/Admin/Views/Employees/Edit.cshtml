@@ -1,0 +1,45 @@
+@model AdmEmployeeEditVm
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="Edit" autocomplete="off">
+            <input type="hidden" asp-for="EmployeeId" />
+            <input type="hidden" asp-for="UserId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <dl class="ad-dl mb-3">
+                <dt>Username</dt><dd>@Model.Username</dd>
+                <dt>Role</dt><dd><span class="nx-badge nx-badge--brand">@Model.RoleName</span></dd>
+            </dl>
+            <p class="nx-hint">The role is changed from Users &gt; Edit.</p>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label">Full name</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            @if (Model.IsRetail)
+            {
+                <div class="mb-3">
+                    <label asp-for="OutletId" class="form-label">Outlet</label>
+                    <select asp-for="OutletId" asp-items="Model.Outlets" class="form-select"><option value="">Choose an outlet</option></select>
+                    <span asp-validation-for="OutletId" class="text-danger"></span>
+                </div>
+            }
+            <div class="mb-3">
+                <label asp-for="Designation" class="form-label"></label>
+                <input asp-for="Designation" class="form-control" />
+                <span asp-validation-for="Designation" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <button class="nx-btn" type="submit">Save changes</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Details" asp-route-id="@Model.EmployeeId">Cancel</a>
+        </form>
+    </div>
+</section>

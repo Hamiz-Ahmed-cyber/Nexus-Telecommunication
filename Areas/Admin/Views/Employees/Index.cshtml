@@ -1,0 +1,57 @@
+@model AdmEmployeeListVm
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New employee</a>
+}
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Search name, username or email" aria-label="Search" />
+    <select name="role" class="form-select" aria-label="Role">
+        <option value="">All roles</option>
+        @foreach (var r in Model.Roles)
+        {
+            <option value="@r.Value" selected="@(Model.Role == r.Value)">@r.Text</option>
+        }
+    </select>
+    <select name="outletId" class="form-select" aria-label="Outlet">
+        <option value="">All outlets</option>
+        @foreach (var o in Model.Outlets)
+        {
+            <option value="@o.Value" selected="@(Model.OutletId.ToString() == o.Value)">@o.Text</option>
+        }
+    </select>
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="active" selected="@(Model.Status == "active")">Active</option>
+        <option value="suspended" selected="@(Model.Status == "suspended")">Suspended</option>
+    </select>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Outlet</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var e in Model.Rows)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@e.EmployeeId"><strong>@e.FullName</strong></a>
+                            @if (!string.IsNullOrEmpty(e.Designation)) { <div class="nx-muted small">@e.Designation</div> }
+                        </td>
+                        <td>@e.Username</td>
+                        <td><span class="nx-badge nx-badge--brand">@e.Role</span></td>
+                        <td>@(e.Outlet ?? "-")</td>
+                        <td>@(e.Phone ?? "-")</td>
+                        <td><span class="nx-badge nx-badge--@(e.IsActive ? "ok" : "bad")">@(e.IsActive ? "Active" : "Suspended")</span></td>
+                        <td class="text-end"><a asp-action="Edit" asp-route-id="@e.EmployeeId">Edit</a></td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">No employees match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="_Pager" model="Model.Pager" />

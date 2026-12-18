@@ -1,0 +1,8 @@
+@{
+    var c = (string?)ViewContext.RouteData.Values["controller"];
+}
+<div class="ad-chips mb-3">
+    <a class="nx-btn @(c == "Settings" ? "" : "nx-btn--ghost")" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear"></i> General</a>
+    <a class="nx-btn @(c == "SitePages" ? "" : "nx-btn--ghost")" asp-controller="SitePages" asp-action="Index"><i class="bi bi-file-text"></i> Pages</a>
+    <a class="nx-btn @(c == "ErrorLogs" ? "" : "nx-btn--ghost")" asp-controller="ErrorLogs" asp-action="Index"><i class="bi bi-bug"></i> Error log</a>
+</div>

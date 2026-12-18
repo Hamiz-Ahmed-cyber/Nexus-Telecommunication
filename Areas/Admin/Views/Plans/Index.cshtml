@@ -1,0 +1,80 @@
+@using Nexus.Services
+@model AdmPlanListVm
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New plan</a>
+}
+<form class="ad-filters" method="get" asp-action="Index">
+    <select name="typeId" class="form-select" aria-label="Connection type">
+        <option value="">All connection types</option>
+        @foreach (var t in Model.Types)
+        {
+            <option value="@t.Value" selected="@(Model.TypeId.ToString() == t.Value)">@t.Text</option>
+        }
+    </select>
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">Active and hidden</option>
+        <option value="active" selected="@(Model.Status == "active")">Active only</option>
+        <option value="inactive" selected="@(Model.Status == "inactive")">Hidden only</option>
+    </select>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Type</th><th>Plan</th><th>Billing</th><th>Rate</th><th>Call rates (per min)</th><th>Used by</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.Rows)
+                {
+                    <tr>
+                        <td>@p.TypeName</td>
+                        <td><strong>@p.PlanName</strong></td>
+                        <td>@PlanRules.Label(p.BillingMode)</td>
+                        <td>@AdminUi.Money(p.BaseRate)</td>
+                        <td>
+                            @if (p.LocalRate is not null || p.StdRate is not null)
+                            {
+                                <span>Local @AdminUi.Money(p.LocalRate ?? 0m) / STD @AdminUi.Money(p.StdRate ?? 0m)</span>
+                            }
+                            else { <span class="nx-muted">-</span> }
+                        </td>
+                        <td>@p.Orders order@(p.Orders == 1 ? "" : "s"), @p.Connections connection@(p.Connections == 1 ? "" : "s")</td>
+                        <td><span class="nx-badge nx-badge--@(p.IsActive ? "ok" : "neutral")">@(p.IsActive ? "Active" : "Hidden")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@p.PlanId">Edit</a>
+                            <form class="d-inline" method="post" asp-action="SetActive" asp-route-id="@p.PlanId">
+                                <input type="hidden" name="active" value="@(p.IsActive ? "false" : "true")" />
+                                <button class="btn btn-link p-0 ms-2" type="submit">@(p.IsActive ? "Hide" : "Show")</button>
+                            </form>
+                            @if (!p.InUse)
+                            {
+                                <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@p.PlanId"
+                                      onsubmit="return confirm('Delete @p.PlanName?');">
+                                    <button class="btn btn-link p-0 ms-2 text-danger" type="submit">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="8" class="nx-muted text-center py-4">No plans match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Security deposits</h2></div>
+    <div class="nx-panel__body">
+        <dl class="ad-dl">
+            @foreach (var d in Model.Deposits)
+            {
+                <dt>@d.TypeName</dt><dd>@AdminUi.Money(d.Deposit)</dd>
+            }
+        </dl>
+        <p class="nx-hint">Deposits are fixed by the business rules (Dial-Up $325, Broadband $500, Landline $250) and are shown here for reference only.</p>
+    </div>
+</section>

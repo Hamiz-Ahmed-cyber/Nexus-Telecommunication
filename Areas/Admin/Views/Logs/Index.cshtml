@@ -1,0 +1,44 @@
+@model LogListVm
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Search user, action, ID or details" aria-label="Search" />
+    <select name="entityType" class="form-select" aria-label="Record type">
+        <option value="">All records</option>
+        @foreach (var t in Model.EntityTypes)
+        {
+            <option value="@t.Value" selected="@(Model.EntityType == t.Value)">@t.Text</option>
+        }
+    </select>
+    <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" aria-label="From date" />
+    <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" aria-label="To date" />
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>Admin</th><th>Action</th><th>Record</th><th>Details</th><th>IP</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model.Rows)
+                {
+                    <tr>
+                        <td>@AdminUi.When(a.CreatedAt)</td>
+                        <td>@a.Username</td>
+                        <td><code>@a.Action</code></td>
+                        <td>@a.EntityType @a.EntityId</td>
+                        <td>@a.Details</td>
+                        <td class="nx-muted">@a.IpAddress</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-4">Nothing logged yet. Actions you take in the Admin area appear here.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="_Pager" model="Model.Pager" />
+
+<p class="nx-hint">Error and exception logging arrives in a later phase.</p>

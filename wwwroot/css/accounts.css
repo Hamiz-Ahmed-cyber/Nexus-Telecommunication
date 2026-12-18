@@ -1,0 +1,28 @@
+/* Accounts overlay. Loaded after customer.css and admin.css. */
+.ac-body .nx-sidebar { background: #3b2a55; }
+.ac-body .ad-tag { background: #d6b8ff; }
+.ac-inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+.ac-inline .form-select, .ac-inline .form-control { flex: 1 1 140px; width: auto; }
+.ac-money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ac-total td { border-top: 2px solid var(--nx-ink); font-weight: 700; }
+
+@media print {
+  .ac-body .nx-sidebar, .ac-body .nx-topbar, .ac-body .nx-footer, .ac-body .nx-pagehead .nx-btn,
+  .ac-body .ad-filters, .ac-body .nx-scrim { display: none !important; }
+  .ac-body .nx-shell { display: block !important; }
+  .ac-body .nx-main { margin: 0 !important; }
+}
+
+/* tabs (deposit view) */
+.ac-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--nx-line); }
+.ac-tab {
+  padding: 9px 14px; text-decoration: none; color: #5b6b76 !important; font-weight: 600;
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.ac-tab span {
+  display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 4px; border-radius: 999px;
+  background: var(--nx-paper); font-size: 0.75rem; text-align: center;
+}
+.ac-tab:hover { color: var(--nx-ink) !important; }
+.ac-tab.is-active { color: #3b2a55 !important; border-bottom-color: #3b2a55; }
+.ac-tab.is-active span { background: #3b2a55; color: #fff; }

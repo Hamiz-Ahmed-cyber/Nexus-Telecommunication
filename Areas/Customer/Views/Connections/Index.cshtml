@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "My connections";
+    ViewData["Subtitle"] = "Your dial-up, broadband and landline accounts.";
+}
+
+<section class="nx-panel">
+    @* TODO: list Connections for this customer: Account ID, service, plan, status, activated date *@
+    <partial name="_EmptyState" model='new EmptyStateVm("bi-router", "No connections yet", "Once an order is installed, its Account ID shows up here.", "Place an order", "Orders", "Create")' />
+</section>

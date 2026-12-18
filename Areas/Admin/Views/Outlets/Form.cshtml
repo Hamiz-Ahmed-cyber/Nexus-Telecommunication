@@ -1,0 +1,31 @@
+@model AdmOutletForm
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" autocomplete="off">
+            <input type="hidden" asp-for="OutletId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Outlet name</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="CityId" class="form-label">City</label>
+                <select asp-for="CityId" asp-items="Model.Cities" class="form-select"><option value="0">Choose a city</option></select>
+                <span asp-validation-for="CityId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Phone" class="form-label">Phone (optional)</label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <button class="nx-btn" type="submit">@(Model.IsNew ? "Add outlet" : "Save changes")</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</section>

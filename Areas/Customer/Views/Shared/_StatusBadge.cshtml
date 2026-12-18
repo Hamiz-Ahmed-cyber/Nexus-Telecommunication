@@ -1,0 +1,3 @@
+@* Order status chip. Usage: <partial name="_StatusBadge" model="order.Status" /> *@
+@model OrderStatus
+<span class="nx-badge nx-badge--@Model.Tone()">@Model.Label()</span>

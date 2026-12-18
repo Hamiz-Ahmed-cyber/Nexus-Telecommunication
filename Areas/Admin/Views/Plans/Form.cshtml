@@ -1,0 +1,126 @@
+@using Nexus.Services
+@model AdmPlanForm
+@{
+    var codes = System.Text.Json.JsonSerializer.Serialize(Model.TypeCodes.ToDictionary(k => k.Key.ToString(), v => v.Value));
+    var modeMap = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string[]>
+    {
+        ["D"] = PlanRules.ModesFor("D").ToArray(),
+        ["B"] = PlanRules.ModesFor("B").ToArray(),
+        ["T"] = PlanRules.ModesFor("T").ToArray()
+    });
+}
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" autocomplete="off">
+            <input type="hidden" asp-for="PlanId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="ConnectionTypeId" class="form-label">Connection type</label>
+                @if (Model.Locked)
+                {
+                    <input class="form-control" value="@Model.TypeName" readonly />
+                    <div class="form-text">Locked: this plan already has orders or connections.</div>
+                }
+                else
+                {
+                    <select asp-for="ConnectionTypeId" asp-items="Model.Types" class="form-select" id="typeSelect"><option value="0">Choose a type</option></select>
+                    <span asp-validation-for="ConnectionTypeId" class="text-danger"></span>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PlanName" class="form-label">Plan name</label>
+                <input asp-for="PlanName" class="form-control" />
+                <span asp-validation-for="PlanName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BillingMode" class="form-label">Billing mode</label>
+                @if (Model.Locked)
+                {
+                    <input class="form-control" value="@PlanRules.Label(Model.BillingMode)" readonly />
+                }
+                else
+                {
+                    <select asp-for="BillingMode" asp-items="Model.Modes" class="form-select" id="modeSelect"><option value="">Choose a billing mode</option></select>
+                    <span asp-validation-for="BillingMode" class="text-danger"></span>
+                }
+                <div class="form-text" id="modeHelp"></div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BaseRate" class="form-label" id="rateLabel">Rate</label>
+                <input asp-for="BaseRate" class="form-control" inputmode="decimal" />
+                <span asp-validation-for="BaseRate" class="text-danger"></span>
+            </div>
+
+            <div id="callRates">
+                <div class="mb-3">
+                    <label asp-for="LocalCallRate" class="form-label">Local call rate (per minute)</label>
+                    <input asp-for="LocalCallRate" class="form-control" inputmode="decimal" />
+                    <span asp-validation-for="LocalCallRate" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="StdCallRate" class="form-label">STD call rate (per minute)</label>
+                    <input asp-for="StdCallRate" class="form-control" inputmode="decimal" />
+                    <span asp-validation-for="StdCallRate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">Customers and staff can order this plan</label>
+            </div>
+
+            <button class="nx-btn" type="submit">@(Model.IsNew ? "Add plan" : "Save changes")</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var codes = @Html.Raw(codes);
+            var allowed = @Html.Raw(modeMap);
+            var meaning = {
+                Hourly: 'Rate per hour. The bill is hours used x rate.',
+                UnlimitedMonthly: 'Flat monthly price.',
+                UnlimitedQuarterly: 'Flat price charged once a quarter (January, April, July, October).',
+                LandlineRental: 'Monthly line rental. Call minutes are billed on top, at the rates below.'
+            };
+            var typeSel = document.getElementById('typeSelect');
+            var modeSel = document.getElementById('modeSelect');
+            var locked = @(Model.Locked ? "true" : "false");
+            var lockedMode = '@Model.BillingMode';
+            var box = document.getElementById('callRates');
+            var help = document.getElementById('modeHelp');
+
+            function currentMode() { return locked ? lockedMode : modeSel.value; }
+
+            function filterModes() {
+                if (locked) return;
+                var code = codes[typeSel.value];
+                var ok = allowed[code] || [];
+                Array.prototype.forEach.call(modeSel.options, function (o) {
+                    if (!o.value) return;
+                    var show = !code || ok.indexOf(o.value) >= 0;
+                    o.hidden = !show; o.disabled = !show;
+                });
+                if (modeSel.value && code && ok.indexOf(modeSel.value) < 0) modeSel.value = '';
+            }
+
+            function sync() {
+                var m = currentMode();
+                box.style.display = m === 'LandlineRental' ? '' : 'none';
+                help.textContent = meaning[m] || '';
+            }
+
+            if (typeSel) typeSel.addEventListener('change', function () { filterModes(); sync(); });
+            if (modeSel) modeSel.addEventListener('change', sync);
+            filterModes();
+            sync();
+        })();
+    </script>
+}

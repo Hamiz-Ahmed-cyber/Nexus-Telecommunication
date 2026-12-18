@@ -1,0 +1,7 @@
+@{
+    var c = (string?)ViewContext.RouteData.Values["controller"];
+}
+<div class="ad-chips mb-3">
+    <a class="nx-btn @(c == "Equipment" ? "" : "nx-btn--ghost")" asp-controller="Equipment" asp-action="Index"><i class="bi bi-router"></i> Equipment</a>
+    <a class="nx-btn @(c == "Vendors" ? "" : "nx-btn--ghost")" asp-controller="Vendors" asp-action="Index"><i class="bi bi-truck"></i> Vendors</a>
+</div>

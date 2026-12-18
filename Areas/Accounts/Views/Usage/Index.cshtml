@@ -1,0 +1,39 @@
+@model UsageListVm
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="month" name="month" value="@Model.Month" class="form-control" aria-label="Month" />
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Account ID or customer" aria-label="Search" />
+    <button class="nx-btn" type="submit">Show</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Account</th><th>Customer</th><th>Plan</th><th class="text-end">Hours</th><th class="text-end">Local min</th><th class="text-end">STD min</th><th>Entered</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Rows)
+                {
+                    <tr>
+                        <td><span class="nx-id">@u.AccountId</span></td>
+                        <td>@u.CustomerName</td>
+                        <td>@u.PlanName</td>
+                        <td class="text-end">@(u.BillingMode == "Hourly" ? u.Hours.ToString("0.##") : "-")</td>
+                        <td class="text-end">@(u.BillingMode == "LandlineRental" ? u.LocalMinutes.ToString() : "-")</td>
+                        <td class="text-end">@(u.BillingMode == "LandlineRental" ? u.StdMinutes.ToString() : "-")</td>
+                        <td>
+                            @if (u.HasRecord) { <span class="nx-badge nx-badge--ok">Yes</span> }
+                            else { <span class="nx-badge nx-badge--warn">Not yet</span> }
+                        </td>
+                        <td class="text-end"><a class="nx-btn nx-btn--ghost" asp-action="Edit" asp-route-accountId="@u.AccountId" asp-route-month="@Model.Month">@(u.HasRecord ? "Edit" : "Enter")</a></td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="8" class="nx-muted text-center py-4">No usage-billed connections found. Only active Hourly and Landline plans are listed here.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

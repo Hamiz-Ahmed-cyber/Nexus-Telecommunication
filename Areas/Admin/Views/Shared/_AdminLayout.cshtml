@@ -1,0 +1,120 @@
+@{
+    var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+    var title = (string?)ViewData["Title"] ?? "Admin";
+    var subtitle = (string?)ViewData["Subtitle"];
+    var name = (string?)ViewData["AdminName"] ?? User.Identity?.Name ?? "Admin";
+    var initials = AdminUi.Initials(name);
+    string Active(string c) => controller == c ? "is-active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@title - Nexus Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/customer.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="nx-body ad-body">
+    <a class="nx-skip" href="#main">Skip to content</a>
+
+    <div class="nx-shell">
+        <aside class="nx-sidebar" id="nx-sidebar" aria-label="Admin navigation">
+            <a class="nx-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <svg class="nx-mark" viewBox="0 0 26 22" aria-hidden="true"><rect x="0" y="0" width="7" height="22" rx="2"/><rect x="9.5" y="0" width="7" height="22" rx="2"/><rect x="19" y="6" width="7" height="16" rx="2"/></svg>
+                Nexus <span class="ad-tag">Admin</span>
+            </a>
+            <nav>
+                <ul class="nx-nav">
+                    <li><a class="nx-nav__link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+                    <li><a class="nx-nav__link @Active("Orders")" asp-area="Admin" asp-controller="Orders" asp-action="Index"><i class="bi bi-bag-check"></i>Orders</a></li>
+                    <li><a class="nx-nav__link @Active("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i>Users</a></li>
+                    <li><a class="nx-nav__link @Active("Logs")" asp-area="Admin" asp-controller="Logs" asp-action="Index"><i class="bi bi-shield-check"></i>Audit log</a></li>
+                    <li class="nx-nav__sep" aria-hidden="true"></li>
+
+                    <li><a class="nx-nav__link @Active("Employees")" asp-area="Admin" asp-controller="Employees" asp-action="Index"><i class="bi bi-person-badge"></i>Employees</a></li>
+                    <li><a class="nx-nav__link @Active("Outlets")" asp-area="Admin" asp-controller="Outlets" asp-action="Index"><i class="bi bi-shop"></i>Outlets</a></li>
+                    <li><a class="nx-nav__link @Active("Cities")" asp-area="Admin" asp-controller="Cities" asp-action="Index"><i class="bi bi-geo-alt"></i>Cities</a></li>
+                    <li><a class="nx-nav__link @(controller == "Equipment" || controller == "Vendors" ? "is-active" : "")" asp-area="Admin" asp-controller="Equipment" asp-action="Index"><i class="bi bi-router"></i>Stock &amp; vendors</a></li>
+                    <li><a class="nx-nav__link @Active("Plans")" asp-area="Admin" asp-controller="Plans" asp-action="Index"><i class="bi bi-tags"></i>Plans &amp; pricing</a></li>
+                    <li><a class="nx-nav__link @(controller == "Settings" || controller == "SitePages" || controller == "ErrorLogs" ? "is-active" : "")" asp-area="Admin" asp-controller="Settings" asp-action="Index"><i class="bi bi-gear"></i>Settings</a></li>
+
+                </ul>
+            </nav>
+            <div class="nx-sidebar__foot">
+                <strong>Admin area</strong>
+                Every change you make here is written to the audit log.
+            </div>
+        </aside>
+        <div class="nx-scrim" data-nx-close></div>
+
+        <div class="nx-main">
+            <header class="nx-topbar">
+                <button class="nx-burger" type="button" aria-label="Open menu" aria-controls="nx-sidebar" data-nx-toggle>
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <form class="nx-quick" method="get" asp-area="Admin" asp-controller="Orders" asp-action="Index" role="search">
+                    <input type="text" name="q" placeholder="Find an order by ID, name or phone" aria-label="Find an order" autocomplete="off" />
+                    <button type="submit">Find</button>
+                </form>
+                <span class="nx-topbar__spacer"></span>
+
+                <div class="dropdown">
+                    <button class="nx-user" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="nx-avatar" aria-hidden="true">@initials</span>
+                        <span class="nx-user__name">@name</span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Index">View public site</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                                <button type="submit" class="dropdown-item">Sign out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+
+            <main class="nx-content" id="main">
+                <div class="nx-pagehead">
+                    <div>
+                        <h1>@title</h1>
+                        @if (!string.IsNullOrWhiteSpace(subtitle))
+                        {
+                            <p>@subtitle</p>
+                        }
+                    </div>
+                    @await RenderSectionAsync("PageActions", required: false)
+                </div>
+
+                @if (TempData["Flash"] is string flash)
+                {
+                    <div class="alert alert-success d-flex align-items-center gap-2" role="status"><i class="bi bi-check-circle"></i>@flash</div>
+                }
+                @if (TempData["FlashError"] is string flashError)
+                {
+                    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert"><i class="bi bi-exclamation-triangle"></i>@flashError</div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="nx-footer">Nexus Communication admin. Times shown in UTC.</footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/customer.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

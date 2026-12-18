@@ -1,0 +1,57 @@
+@model InvoiceDetailsVm
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bill #@Model.InvoiceId</title>
+    <style>
+        body { font-family: "Segoe UI", Arial, sans-serif; color: #12202b; margin: 0; background: #f2f4f1; }
+        .sheet { max-width: 640px; margin: 24px auto; background: #fff; padding: 28px; border: 1px solid #d8ddd9; border-radius: 10px; }
+        h1 { font-size: 1.4rem; margin: 0; color: #3b2a55; }
+        .sub { color: #5b6b76; font-size: .9rem; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+        td, th { padding: 6px 0; vertical-align: top; }
+        td:last-child, th:last-child { text-align: right; }
+        .meta td:first-child { color: #5b6b76; width: 40%; }
+        .mono { font-family: Consolas, monospace; }
+        .total td { border-top: 2px solid #12202b; font-weight: 700; padding-top: 8px; }
+        hr { border: 0; border-top: 1px dashed #b8c0bb; margin: 16px 0; }
+        .status { display: inline-block; padding: 2px 10px; border: 1px solid #12202b; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+        .foot { color: #5b6b76; font-size: .8rem; margin-top: 16px; }
+        .actions { text-align: center; margin-bottom: 16px; }
+        button { padding: 8px 18px; border: 0; border-radius: 8px; background: #3b2a55; color: #fff; font-weight: 600; cursor: pointer; }
+        @@media print { body { background: #fff; } .sheet { border: 0; margin: 0 auto; } .actions { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="actions"><button type="button" onclick="window.print()">Print</button> <a href="@Url.Action("Index", "Dashboard", new { area = "Accounts" })">Back to accounts</a></div>
+        <h1>Nexus Communication - Monthly bill</h1>
+        <div class="sub">Invoice #@Model.InvoiceId for @AccUi.Month(Model.BillingMonth) <span class="status">@AccUi.InvLabel(Model.Status)</span></div>
+
+        <table class="meta">
+            <tr><td>Customer</td><td>@Model.CustomerName</td></tr>
+            <tr><td>Address</td><td>@Model.Address</td></tr>
+            <tr><td>Account ID</td><td class="mono">@Model.AccountId</td></tr>
+            <tr><td>Plan</td><td>@Model.PlanName</td></tr>
+            <tr><td>Due date</td><td>@AccUi.Day(Model.DueDate)</td></tr>
+        </table>
+        <hr />
+        <table>
+            <tr><td>Plan charge</td><td>@AccUi.Money(Model.PlanCharge)</td></tr>
+            <tr><td>Usage charge</td><td>@AccUi.Money(Model.UsageCharge)</td></tr>
+            <tr><td>Equipment charge</td><td>@AccUi.Money(Model.EquipmentCharge)</td></tr>
+            <tr><td>Subtotal</td><td>@AccUi.Money(Model.Subtotal)</td></tr>
+            <tr><td>Tax (@Model.TaxRate.ToString("0.##")%)</td><td>@AccUi.Money(Model.TaxAmount)</td></tr>
+            <tr class="total"><td>Total</td><td>@AccUi.Money(Model.Total)</td></tr>
+            <tr><td>Paid</td><td>@AccUi.Money(Model.Paid)</td></tr>
+            <tr><td><strong>Amount due</strong></td><td><strong>@AccUi.Money(Model.Balance)</strong></td></tr>
+        </table>
+        <div class="foot">Please pay by the due date. Quote your Account ID when you pay.</div>
+    </div>
+</body>
+</html>

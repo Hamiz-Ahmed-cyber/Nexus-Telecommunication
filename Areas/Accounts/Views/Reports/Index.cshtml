@@ -1,0 +1,87 @@
+@model ReportVm
+@{
+    var monthEnd = new DateOnly(int.Parse(Model.Month[..4]), int.Parse(Model.Month[5..]), 1).AddMonths(1).AddDays(-1);
+}
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Outstanding"><i class="bi bi-list-check"></i> Outstanding bills</a>
+    <a class="nx-btn nx-btn--ghost" asp-action="ExportPayments" asp-route-from="@(Model.Month + "-01")" asp-route-to="@monthEnd.ToString("yyyy-MM-dd")"><i class="bi bi-download"></i> Export this month (CSV)</a>
+}
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="month" name="month" value="@Model.Month" class="form-control" aria-label="Month" />
+    <button class="nx-btn" type="submit">Show</button>
+</form>
+
+<section class="ad-kpis" aria-label="Month totals">
+    <div class="ad-kpi ad-kpi--ok">
+        <i class="bi bi-cash-coin"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.Deposits + Model.Bills)</span>
+        <span class="ad-kpi__l">Collected in @Model.Month</span>
+    </div>
+    <div class="ad-kpi ad-kpi--brand">
+        <i class="bi bi-piggy-bank"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.Deposits)</span>
+        <span class="ad-kpi__l">of which deposits</span>
+    </div>
+    <div class="ad-kpi ad-kpi--info">
+        <i class="bi bi-receipt"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.Bills)</span>
+        <span class="ad-kpi__l">of which bills</span>
+    </div>
+    <div class="ad-kpi ad-kpi--neutral">
+        <i class="bi bi-file-earmark-text"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.Invoiced)</span>
+        <span class="ad-kpi__l">Billed for this month (@Model.InvoiceCount invoices)</span>
+    </div>
+    <a class="ad-kpi @(Model.OutstandingNow > 0 ? "ad-kpi--warn" : "ad-kpi--neutral")" asp-action="Outstanding">
+        <i class="bi bi-hourglass-split"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.OutstandingNow)</span>
+        <span class="ad-kpi__l">Owed on all unpaid bills now</span>
+    </a>
+</section>
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Day by day</h2></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>Date</th><th class="text-end">Payments</th><th class="text-end">Deposits</th><th class="text-end">Bills</th><th class="text-end">Total</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Days)
+                    {
+                        <tr>
+                            <td>@d.Day.ToString("ddd dd MMM")</td>
+                            <td class="text-end">@d.Count</td>
+                            <td class="text-end ac-money">@AccUi.Money(d.Deposits)</td>
+                            <td class="text-end ac-money">@AccUi.Money(d.Bills)</td>
+                            <td class="text-end ac-money"><strong>@AccUi.Money(d.Total)</strong></td>
+                        </tr>
+                    }
+                    @if (Model.Days.Count == 0)
+                    {
+                        <tr><td colspan="5" class="nx-muted text-center py-4">No payments in this month.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>By payment method</h2></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>Method</th><th class="text-end">Amount</th></tr></thead>
+                <tbody>
+                    @foreach (var kv in Model.ByMethod)
+                    {
+                        <tr><td>@kv.Key</td><td class="text-end ac-money">@AccUi.Money(kv.Value)</td></tr>
+                    }
+                    @if (Model.ByMethod.Count == 0)
+                    {
+                        <tr><td colspan="2" class="nx-muted text-center py-4">Nothing to show.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,135 @@
+@model CustomerCreateOrderVm
+@{
+    ViewData["Title"] = "Place an Order";
+    ViewData["Subtitle"] = "Request a new connection line. Security deposit is verified and payable after feasibility inspection.";
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="nx-panel">
+            <div class="nx-panel__head">
+                <h2>New Connection Request</h2>
+            </div>
+            <div class="nx-panel__body">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="nx-note nx-note--bad mb-3" role="alert">
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form method="post" asp-area="Customer" asp-controller="Orders" asp-action="Create" id="createOrderForm">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="PlanId">Available Subscription Plans</label>
+                        <select class="form-select form-select-lg" asp-for="PlanId" id="planSelect" asp-items="Model.Plans" required></select>
+                        <span class="text-danger small" asp-validation-for="PlanId"></span>
+                        <div class="nx-hint">Choose an optical broadband, dial-up, or landline plan.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="NumberOfConnections">Number of Connection Lines</label>
+                        <input class="form-control" asp-for="NumberOfConnections" id="connectionsInput" type="number" min="1" max="50" required />
+                        <span class="text-danger small" asp-validation-for="NumberOfConnections"></span>
+                        <div class="nx-hint">Residential usually requires 1 connection. Businesses may request multiple lines.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" asp-for="UseProfileAddress" id="useProfileCheck" />
+                            <label class="form-check-label" for="useProfileCheck">
+                                Install at my profile address (<strong>@Model.ProfileAddress</strong>)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-4" id="customAddressGroup" style="display: @(Model.UseProfileAddress ? "none" : "block");">
+                        <label class="form-label" asp-for="InstallationAddress">Dedicated Installation Address</label>
+                        <input class="form-control" asp-for="InstallationAddress" id="customAddressInput" placeholder="Specify floor, suite, or exact street address" />
+                        <span class="text-danger small" asp-validation-for="InstallationAddress"></span>
+                    </div>
+
+                    <button class="nx-btn" type="submit">
+                        <i class="bi bi-send me-1"></i> Submit Connection Request
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- Live Deposit Summary Sidebar -->
+    <div class="col-lg-4">
+        <section class="nx-panel">
+            <div class="nx-panel__head">
+                <h2>Pricing Breakdown</h2>
+            </div>
+            <div class="nx-panel__body">
+                <div class="mb-3">
+                    <span class="nx-muted small d-block">Account Status:</span>
+                    <strong class="badge bg-light text-dark border">@Model.CustomerType Customer</strong>
+                    @if (Model.CustomerType == "Corporate")
+                    {
+                        <span class="badge bg-success ms-1">10% Corporate Discount</span>
+                    }
+                </div>
+
+                <div class="nx-stack" style="gap: 10px;">
+                    <div class="d-flex justify-content-between">
+                        <span class="nx-muted">Base Security Deposit / unit:</span>
+                        <strong id="unitDepositText">@Model.UnitDeposit.Money()</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="nx-muted">Number of lines:</span>
+                        <strong id="countText">@Model.NumberOfConnections</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="nx-muted">Gross Deposit:</span>
+                        <strong id="grossDepositText">@Model.TotalDeposit.Money()</strong>
+                    </div>
+                    @if (Model.DiscountPercent > 0)
+                    {
+                        <div class="d-flex justify-content-between text-success">
+                            <span>Corporate Discount (@Model.DiscountPercent%):</span>
+                            <strong>-$@((Model.TotalDeposit * (Model.DiscountPercent / 100m)).ToString("N2"))</strong>
+                        </div>
+                    }
+                    <hr class="my-2" />
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong class="d-block">Total Deposit Due:</strong>
+                            <span class="nx-muted small" style="font-size: 0.75rem;">Refundable upon service termination</span>
+                        </div>
+                        <span class="h4 mb-0 text-success fw-bold" id="payableText">@Model.DepositPayable.Money()</span>
+                    </div>
+                </div>
+
+                <div class="nx-sidebar__foot mt-4">
+                    <strong>Payment policy:</strong>
+                    Deposit is due only after a technician completes the physical feasibility check and confirms terminal line coverage.
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const useProfileCheck = document.getElementById('useProfileCheck');
+        const customAddressGroup = document.getElementById('customAddressGroup');
+        const customAddressInput = document.getElementById('customAddressInput');
+        const profileAddress = '@Html.Raw(Model.ProfileAddress)';
+
+        useProfileCheck.addEventListener('change', function() {
+            if (this.checked) {
+                customAddressGroup.style.display = 'none';
+                customAddressInput.value = profileAddress;
+            } else {
+                customAddressGroup.style.display = 'block';
+            }
+        });
+    </script>
+}

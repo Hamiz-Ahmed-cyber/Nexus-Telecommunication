@@ -1,0 +1,128 @@
+@model OrderDetailsVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Index"><i class="bi bi-arrow-left"></i> All orders</a>
+}
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Order <span class="nx-id">@Model.OrderId</span></h2><partial name="_OrderBadge" model="Model.Status" /></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Placed</dt><dd>@AdminUi.When(Model.OrderDate)</dd>
+                <dt>Customer</dt>
+                <dd>
+                    @Model.CustomerName (@Model.CustomerPhone)
+                    @if (Model.CustomerUserId is int uid)
+                    {
+                        <a asp-controller="Users" asp-action="Details" asp-route-id="@uid">view user</a>
+                    }
+                    else
+                    {
+                        <span class="nx-muted">(guest, no login)</span>
+                    }
+                </dd>
+                <dt>Type</dt><dd>@Model.TypeName</dd>
+                <dt>Plan</dt><dd>@Model.PlanName</dd>
+                <dt>Connections</dt><dd>@Model.Connections</dd>
+                <dt>Install address</dt><dd>@Model.InstallationAddress</dd>
+                <dt>Deposit</dt><dd>@AdminUi.Money(Model.SecurityDeposit)</dd>
+                <dt>Discount</dt><dd>@Model.DiscountPercent.ToString("0.##")%</dd>
+                <dt>Payable</dt><dd><strong>@AdminUi.Money(Model.DepositPayable)</strong></dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Change status</h2></div>
+        <div class="nx-panel__body">
+            <form method="post" asp-action="ChangeStatus" asp-route-id="@Model.OrderId">
+                <div class="mb-3">
+                    <label class="form-label" for="newStatus">New status</label>
+                    <select id="newStatus" name="newStatus" class="form-select" asp-items="Model.StatusChoices"></select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="remarks">Remarks</label>
+                    <input id="remarks" name="remarks" class="form-control" maxlength="250" placeholder="Required when cancelling" />
+                </div>
+                <button class="nx-btn" type="submit">Update status</button>
+            </form>
+
+            @if (Model.CanDelete)
+            {
+                <hr />
+                <form method="post" asp-action="Delete" asp-route-id="@Model.OrderId"
+                      onsubmit="return confirm('Delete this cancelled order for good?');">
+                    <button class="nx-btn nx-btn--danger" type="submit"><i class="bi bi-trash"></i> Delete cancelled order</button>
+                </form>
+            }
+            else
+            {
+                <p class="nx-hint mt-3">To remove an order from the active list, cancel it. It stays in the records. Only cancelled orders with no connection can be deleted.</p>
+            }
+        </div>
+    </section>
+</div>
+
+@if (Model.Accounts.Count > 0)
+{
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Connections from this order</h2></div>
+        <div class="nx-panel__body">
+            <ul class="ad-chips">
+                @foreach (var a in Model.Accounts)
+                {
+                    <li><span class="nx-id">@a.AccountId</span> <small class="nx-muted">@a.Status</small></li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@if (Model.Feasibility.Count > 0)
+{
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Feasibility checks</h2></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>When</th><th>Distance</th><th>Server free</th><th>Result</th><th>Remarks</th></tr></thead>
+                <tbody>
+                    @foreach (var f in Model.Feasibility)
+                    {
+                        <tr>
+                            <td>@AdminUi.When(f.When)</td>
+                            <td>@f.DistanceKm km</td>
+                            <td>@(f.ServerAvailable ? "Yes" : "No")</td>
+                            <td><span class="nx-badge nx-badge--@(f.IsFeasible ? "ok" : "bad")">@(f.IsFeasible ? "Feasible" : "Not feasible")</span></td>
+                            <td>@f.Remarks</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Status history</h2></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>From</th><th>To</th><th>By</th><th>Remarks</th></tr></thead>
+            <tbody>
+                @foreach (var h in Model.History)
+                {
+                    <tr>
+                        <td>@AdminUi.When(h.When)</td>
+                        <td>@(h.Old ?? "-")</td>
+                        <td><strong>@h.New</strong></td>
+                        <td>@h.By</td>
+                        <td>@h.Remarks</td>
+                    </tr>
+                }
+                @if (Model.History.Count == 0)
+                {
+                    <tr><td colspan="5" class="nx-muted text-center py-3">No history rows. Guest orders placed online start with none.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,10 @@
+@{
+    var html = (string)ViewBag.Html;
+    var heading = (string)ViewBag.Heading;
+    var updated = (DateTime)ViewBag.Updated;
+}
+<div class="container py-5" style="max-width:48rem">
+    <h1 class="mb-4">@heading</h1>
+    <div class="info-body">@Html.Raw(html)</div>
+    <p class="text-muted small mt-5">Last updated @updated.ToString("d MMMM yyyy")</p>
+</div>

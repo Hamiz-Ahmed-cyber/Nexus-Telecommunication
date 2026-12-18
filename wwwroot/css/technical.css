@@ -1,0 +1,63 @@
+﻿/* Technical (field) overlay. Loaded after customer.css and admin.css. */
+.tc-body .nx-sidebar {
+    background: #12304a;
+}
+
+.tc-body .ad-tag {
+    background: #7cc4f2;
+}
+
+.tc-inline {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+    .tc-inline .form-select, .tc-inline .form-control {
+        flex: 1 1 160px;
+        width: auto;
+    }
+
+/* queue tabs */
+.tc-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--nx-line);
+}
+
+.tc-tab {
+    padding: 9px 14px;
+    text-decoration: none;
+    color: #5b6b76 !important;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+}
+
+    .tc-tab span {
+        display: inline-block;
+        min-width: 22px;
+        padding: 0 6px;
+        margin-left: 4px;
+        border-radius: 999px;
+        background: var(--nx-paper);
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    .tc-tab:hover {
+        color: var(--nx-ink) !important;
+    }
+
+    .tc-tab.is-active {
+        color: var(--nx-green) !important;
+        border-bottom-color: var(--nx-green);
+    }
+
+        .tc-tab.is-active span {
+            background: var(--nx-green);
+            color: #fff;
+        }

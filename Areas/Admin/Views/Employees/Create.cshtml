@@ -1,0 +1,65 @@
+@model AdmEmployeeCreateVm
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="Create" autocomplete="off">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label">Full name</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label"></label>
+                <input asp-for="Username" class="form-control" />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Starting password</label>
+                <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+                <div class="form-text">At least 8 characters. Ask the person to change it after signing in.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RoleId" class="form-label">Role</label>
+                <select asp-for="RoleId" asp-items="Model.Roles" class="form-select" id="roleSelect"><option value="0">Choose a role</option></select>
+                <span asp-validation-for="RoleId" class="text-danger"></span>
+            </div>
+            <div class="mb-3" id="outletBox">
+                <label asp-for="OutletId" class="form-label">Outlet (retail staff only)</label>
+                <select asp-for="OutletId" asp-items="Model.Outlets" class="form-select"><option value="">Choose an outlet</option></select>
+                <span asp-validation-for="OutletId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Designation" class="form-label">Designation (optional)</label>
+                <input asp-for="Designation" class="form-control" />
+                <span asp-validation-for="Designation" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Phone" class="form-label">Phone (optional)</label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <button class="nx-btn" type="submit">Create employee</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</section>
+@section Scripts {
+    <script>
+        (function () {
+            var role = document.getElementById('roleSelect');
+            var box = document.getElementById('outletBox');
+            function sync() {
+                var text = role.options[role.selectedIndex].text;
+                box.style.display = text === 'RetailEmployee' ? '' : 'none';
+            }
+            role.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

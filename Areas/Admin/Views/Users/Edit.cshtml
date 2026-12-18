@@ -1,0 +1,43 @@
+@model UserEditVm
+
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="RoleName" />
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input class="form-control" value="@Model.Username" disabled />
+                <div class="form-text">Usernames cannot be changed.</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RoleId" class="form-label">Role</label>
+                @if (Model.RoleLocked)
+                {
+                    <input class="form-control" value="@Model.RoleName" disabled />
+                    <input type="hidden" asp-for="RoleId" />
+                    <div class="form-text">Customer accounts, and your own account, keep their role.</div>
+                }
+                else
+                {
+                    <select asp-for="RoleId" asp-items="Model.Roles" class="form-select"></select>
+                    <span asp-validation-for="RoleId" class="text-danger"></span>
+                }
+            </div>
+            <div class="form-check form-switch mb-4">
+                <input asp-for="IsActive" class="form-check-input" role="switch" />
+                <label asp-for="IsActive" class="form-check-label">Account is active (can sign in)</label>
+            </div>
+
+            <button class="nx-btn" type="submit">Save changes</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Details" asp-route-id="@Model.UserId">Cancel</a>
+        </form>
+    </div>
+</section>

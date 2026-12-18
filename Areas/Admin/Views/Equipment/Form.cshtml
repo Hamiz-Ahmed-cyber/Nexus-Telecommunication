@@ -1,0 +1,53 @@
+@model AdmEquipmentForm
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" autocomplete="off">
+            <input type="hidden" asp-for="EquipmentId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="EquipmentType" class="form-label">Type</label>
+                <select asp-for="EquipmentType" class="form-select">
+                    <option value="Modem">Modem</option>
+                    <option value="Router">Router</option>
+                </select>
+                <span asp-validation-for="EquipmentType" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="VendorId" class="form-label">Vendor</label>
+                <select asp-for="VendorId" asp-items="Model.Vendors" class="form-select"><option value="0">Choose a vendor</option></select>
+                <span asp-validation-for="VendorId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Model" class="form-label">Model name</label>
+                <input asp-for="Model" class="form-control" />
+                <span asp-validation-for="Model" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="UnitPrice" class="form-label">Unit price</label>
+                <input asp-for="UnitPrice" class="form-control" inputmode="decimal" />
+                <span asp-validation-for="UnitPrice" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MonthlyCharge" class="form-label">Monthly charge (added to the customer's bill)</label>
+                <input asp-for="MonthlyCharge" class="form-control" inputmode="decimal" />
+                <span asp-validation-for="MonthlyCharge" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                @if (Model.IsNew)
+                {
+                    <label asp-for="QuantityInStock" class="form-label">Units in stock now</label>
+                    <input asp-for="QuantityInStock" class="form-control" inputmode="numeric" />
+                    <span asp-validation-for="QuantityInStock" class="text-danger"></span>
+                }
+                else
+                {
+                    <label class="form-label">Units in stock</label>
+                    <input class="form-control" value="@Model.CurrentStock" readonly />
+                    <div class="form-text">Change stock with the Adjust box on the list, so every change is logged.</div>
+                }
+            </div>
+            <button class="nx-btn" type="submit">@(Model.IsNew ? "Add equipment" : "Save changes")</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</section>

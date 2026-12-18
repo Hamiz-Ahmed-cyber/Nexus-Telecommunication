@@ -1,0 +1,40 @@
+@model UsageFormVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Index" asp-route-month="@Model.Month"><i class="bi bi-arrow-left"></i> Back to usage</a>
+}
+
+<section class="nx-panel" style="max-width:560px">
+    <div class="nx-panel__head"><h2>@Model.CustomerName</h2></div>
+    <div class="nx-panel__body">
+        <p class="nx-muted">Account <span class="nx-id">@Model.AccountId</span>, plan @Model.PlanName, month @Model.Month.</p>
+        <form method="post" asp-action="Edit" autocomplete="off">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="AccountId" />
+            <input type="hidden" asp-for="Month" />
+
+            @if (Model.UsesHours)
+            {
+                <div class="mb-3">
+                    <label asp-for="Hours" class="form-label">Hours used</label>
+                    <input asp-for="Hours" type="number" step="0.01" min="0" max="99999.99" class="form-control" />
+                    <span asp-validation-for="Hours" class="text-danger"></span>
+                </div>
+            }
+            @if (Model.UsesMinutes)
+            {
+                <div class="mb-3">
+                    <label asp-for="LocalMinutes" class="form-label">Local call minutes</label>
+                    <input asp-for="LocalMinutes" type="number" step="1" min="0" class="form-control" />
+                    <span asp-validation-for="LocalMinutes" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="StdMinutes" class="form-label">STD (long distance) minutes</label>
+                    <input asp-for="StdMinutes" type="number" step="1" min="0" class="form-control" />
+                    <span asp-validation-for="StdMinutes" class="text-danger"></span>
+                </div>
+            }
+
+            <button class="nx-btn" type="submit">Save usage</button>
+        </form>
+    </div>
+</section>

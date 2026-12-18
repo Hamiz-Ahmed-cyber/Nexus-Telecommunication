@@ -1,0 +1,36 @@
+@model AccCustomerListVm
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Name, phone, company or Account ID" aria-label="Search" />
+    <div class="form-check ms-2">
+        <input class="form-check-input" type="checkbox" name="owing" value="true" id="owing" checked="@Model.OnlyOwing" />
+        <label class="form-check-label" for="owing">Only customers who owe</label>
+    </div>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th class="text-end">Connections</th><th class="text-end">Owes</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Rows)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@c.CustomerId">@c.FullName</a></td>
+                        <td>@c.Phone</td>
+                        <td>@c.Type</td>
+                        <td class="text-end">@c.Connections</td>
+                        <td class="text-end ac-money">@(c.Outstanding > 0 ? AccUi.Money(c.Outstanding) : "-")</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="5" class="nx-muted text-center py-4">No customers match.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

@@ -1,0 +1,45 @@
+@model InvoiceListVm
+@section PageActions {
+    <a class="nx-btn" asp-action="Generate"><i class="bi bi-lightning-charge"></i> Generate invoices</a>
+}
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Invoice #, Account ID, customer or phone" aria-label="Search" />
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="Unpaid" selected="@(Model.Status == "Unpaid")">Unpaid</option>
+        <option value="Overdue" selected="@(Model.Status == "Overdue")">Overdue</option>
+        <option value="Paid" selected="@(Model.Status == "Paid")">Paid</option>
+    </select>
+    <input type="month" name="month" value="@Model.Month" class="form-control" aria-label="Billing month" />
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Invoice</th><th>Account</th><th>Customer</th><th>Month</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Balance</th><th>Status</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Rows)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-action="Details" asp-route-id="@i.InvoiceId">#@i.InvoiceId</a></td>
+                        <td><span class="nx-id">@i.AccountId</span></td>
+                        <td>@i.CustomerName</td>
+                        <td>@AccUi.Month(i.BillingMonth)</td>
+                        <td>@AccUi.Day(i.DueDate)</td>
+                        <td class="text-end ac-money">@AccUi.Money(i.Total)</td>
+                        <td class="text-end ac-money">@AccUi.Money(i.Balance)</td>
+                        <td><partial name="_InvoiceBadge" model="i.Status" /></td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="8" class="nx-muted text-center py-4">No invoices match.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

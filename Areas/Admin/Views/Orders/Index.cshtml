@@ -1,0 +1,76 @@
+@model OrderListVm
+@{
+    string SortUrl(string col)
+    {
+        var desc = Model.Sort == col ? !Model.Desc : false;
+        return Url.Action("Index", new
+        {
+            q = Model.Q, status = Model.Status, typeId = Model.TypeId,
+            from = Model.From?.ToString("yyyy-MM-dd"), to = Model.To?.ToString("yyyy-MM-dd"),
+            sort = col, desc
+        })!;
+    }
+    string Arrow(string col) => Model.Sort == col ? (Model.Desc ? " ▼" : " ▲") : "";
+}
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New order</a>
+}
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Order ID, name or phone" aria-label="Search" />
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">Any status</option>
+        @foreach (var s in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@s" selected="@(Model.Status == s.ToString())">@AdminUi.Label(s)</option>
+        }
+    </select>
+    <select name="typeId" class="form-select" aria-label="Type">
+        <option value="">Any type</option>
+        @foreach (var t in Model.Types)
+        {
+            <option value="@t.Value" selected="@(Model.TypeId?.ToString() == t.Value)">@t.Text</option>
+        }
+    </select>
+    <input type="date" name="from" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" aria-label="From date" />
+    <input type="date" name="to" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" aria-label="To date" />
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead>
+                <tr>
+                    <th><a href="@SortUrl("id")">Order ID@Arrow("id")</a></th>
+                    <th><a href="@SortUrl("customer")">Customer@Arrow("customer")</a></th>
+                    <th>Type / plan</th>
+                    <th class="text-end">Lines</th>
+                    <th class="text-end"><a href="@SortUrl("amount")">Deposit@Arrow("amount")</a></th>
+                    <th><a href="@SortUrl("status")">Status@Arrow("status")</a></th>
+                    <th><a href="@SortUrl("date")">Placed@Arrow("date")</a></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Rows)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderId</a></td>
+                        <td>@o.CustomerName<br /><small class="nx-muted">@o.Phone</small></td>
+                        <td>@o.TypeName<br /><small class="nx-muted">@o.PlanName</small></td>
+                        <td class="text-end">@o.Connections</td>
+                        <td class="text-end">@AdminUi.Money(o.Payable)</td>
+                        <td><partial name="_OrderBadge" model="o.Status" /></td>
+                        <td>@AdminUi.Day(o.OrderDate)</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">No orders match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="_Pager" model="Model.Pager" />

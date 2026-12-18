@@ -1,0 +1,27 @@
+@model PagerVm
+@if (Model.TotalPages > 1)
+{
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, Model.Page + 2);
+    <nav class="ad-pager" aria-label="Pages">
+        <span class="nx-muted">@Model.Total result@(Model.Total == 1 ? "" : "s"), page @Model.Page of @Model.TotalPages</span>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action(Model.Action, Model.Controller, Model.RouteFor(Model.Page - 1))">Previous</a>
+            </li>
+            @for (var p = start; p <= end; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@Url.Action(Model.Action, Model.Controller, Model.RouteFor(p))">@p</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action(Model.Action, Model.Controller, Model.RouteFor(Model.Page + 1))">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
+else
+{
+    <p class="nx-muted ad-pager">@Model.Total result@(Model.Total == 1 ? "" : "s")</p>
+}

@@ -1,0 +1,68 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model ProvisionFormVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId"><i class="bi bi-arrow-left"></i> Back to order</a>
+}
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Order</h2></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Order</dt><dd class="nx-id">@Model.OrderId</dd>
+                <dt>Customer</dt><dd>@Model.CustomerName</dd>
+                <dt>Service</dt><dd>@Model.TypeName</dd>
+                <dt>Connections</dt><dd><strong>@Model.Connections</strong> (one Account ID each)</dd>
+                <dt>Address</dt><dd>@Model.InstallationAddress</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Provisioning</h2></div>
+        <div class="nx-panel__body">
+            <form method="post" asp-action="Create" autocomplete="off">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="OrderId" />
+
+                <div class="mb-3">
+                    <label asp-for="CityId" class="form-label">City of the installation</label>
+                    <select asp-for="CityId" asp-items="Model.Cities" class="form-select"></select>
+                    <span asp-validation-for="CityId" class="text-danger"></span>
+                    <div class="form-text">The 3-digit city code becomes part of every Account ID.</div>
+                </div>
+
+                @if (Model.UsesEquipment)
+                {
+                    <div class="mb-3">
+                        <label asp-for="EquipmentId" class="form-label">Equipment (one unit per connection)</label>
+                        <select asp-for="EquipmentId" class="form-select">
+                            <option value="">None, customer has their own</option>
+                            @foreach (var e in Model.Equipment)
+                            {
+                                <option value="@e.Id" selected="@(Model.EquipmentId == e.Id)">@e.Text (@e.Stock in stock)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="EquipmentId" class="text-danger"></span>
+                        @if (Model.Equipment.Count == 0)
+                        {
+                            <div class="form-text text-warning">No matching equipment is in stock.</div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="nx-hint">Landline connections need no modem or router.</p>
+                }
+
+                <div class="alert alert-info">
+                    Connections are created <strong>inactive</strong>. After the installation is done, activate them from the order page.
+                </div>
+
+                <button class="nx-btn" type="submit"><i class="bi bi-diagram-3"></i> Create @Model.Connections Account ID@(Model.Connections == 1 ? "" : "s")</button>
+                <a class="nx-btn nx-btn--ghost" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId">Cancel</a>
+            </form>
+        </div>
+    </section>
+</div>

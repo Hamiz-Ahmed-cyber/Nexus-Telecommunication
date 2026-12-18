@@ -1,0 +1,104 @@
+@model AdminDashboardVm
+@{
+    string Card(string tone) => "ad-kpi ad-kpi--" + tone;
+}
+
+<section class="ad-kpis" aria-label="Key numbers">
+    <a class="@Card("brand")" asp-controller="Users" asp-action="Index" asp-route-role="Customer">
+        <i class="bi bi-people"></i>
+        <span class="ad-kpi__n">@Model.TotalCustomers</span>
+        <span class="ad-kpi__l">Registered customers</span>
+    </a>
+    <a class="@Card("info")" asp-controller="Orders" asp-action="Index">
+        <i class="bi bi-bag-check"></i>
+        <span class="ad-kpi__n">@Model.ActiveOrders</span>
+        <span class="ad-kpi__l">Open orders</span>
+    </a>
+    <div class="@Card("ok")">
+        <i class="bi bi-router"></i>
+        <span class="ad-kpi__n">@Model.ActiveConnections</span>
+        <span class="ad-kpi__l">Active connections</span>
+    </div>
+    <a class="@Card(Model.PendingReview > 0 ? "warn" : "neutral")" asp-controller="Orders" asp-action="Index" asp-route-status="Pending">
+        <i class="bi bi-hourglass-split"></i>
+        <span class="ad-kpi__n">@Model.PendingReview</span>
+        <span class="ad-kpi__l">Orders awaiting review</span>
+    </a>
+</section>
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Needs attention</h2></div>
+        <div class="nx-panel__body">
+            <ul class="ad-todo">
+                <li>
+                    <span><i class="bi bi-hourglass-split"></i> Pending orders</span>
+                    <a asp-controller="Orders" asp-action="Index" asp-route-status="Pending">@Model.PendingReview</a>
+                </li>
+                <li>
+                    <span><i class="bi bi-geo-alt"></i> Under feasibility check</span>
+                    <a asp-controller="Orders" asp-action="Index" asp-route-status="UnderFeasibility">@Model.UnderFeasibility</a>
+                </li>
+                <li>
+                    <span><i class="bi bi-receipt"></i> Overdue bills</span>
+                    <strong>@Model.OverdueInvoices</strong>
+                </li>
+                <li>
+                    <span><i class="bi bi-person-lock"></i> Suspended users</span>
+                    <a asp-controller="Users" asp-action="Index" asp-route-status="suspended">@Model.SuspendedUsers</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>System health</h2></div>
+        <div class="nx-panel__body">
+            <ul class="ad-health">
+                @foreach (var h in Model.Health)
+                {
+                    <li>
+                        <i class="bi @(h.Ok ? "bi-check-circle-fill ad-ok" : "bi-exclamation-triangle-fill ad-bad")" aria-hidden="true"></i>
+                        <div><strong>@h.Label</strong><span>@h.Detail</span></div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+</div>
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Recent activity</h2></div>
+    <div class="nx-panel__body">
+        @if (Model.Activity.Count == 0)
+        {
+            <p class="nx-muted mb-0">Nothing has happened yet.</p>
+        }
+        else
+        {
+            <ul class="ad-feed">
+                @foreach (var a in Model.Activity)
+                {
+                    <li>
+                        <span class="ad-feed__icon ad-feed__icon--@a.Tone"><i class="bi @a.Icon" aria-hidden="true"></i></span>
+                        <div class="ad-feed__text">
+                            @if (a.Controller is not null && a.Action is not null && a.Id is not null)
+                            {
+                                <a asp-controller="@a.Controller" asp-action="@a.Action" asp-route-id="@a.Id">@a.Text</a>
+                            }
+                            else if (a.Controller is not null && a.Action is not null)
+                            {
+                                <a asp-controller="@a.Controller" asp-action="@a.Action">@a.Text</a>
+                            }
+                            else
+                            {
+                                @a.Text
+                            }
+                        </div>
+                        <time class="nx-muted">@AdminUi.When(a.When)</time>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>

@@ -1,0 +1,127 @@
+@model UserDetailsVm
+@{
+    var u = Model.User;
+    var temp = TempData["TempPassword"] as string;
+}
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Index"><i class="bi bi-arrow-left"></i> All users</a>
+    <a class="nx-btn" asp-action="Edit" asp-route-id="@u.UserId"><i class="bi bi-pencil"></i> Edit</a>
+}
+
+@if (temp is not null)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>Temporary password for @u.Username:</strong>
+        <code class="ad-temp">@temp</code><br />
+        Give it to the user now. It is shown only once and is not stored anywhere readable.
+    </div>
+}
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Profile</h2></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>User ID</dt><dd class="nx-id">@u.UserId</dd>
+                <dt>Username</dt><dd>@u.Username</dd>
+                <dt>Email</dt><dd>@u.Email</dd>
+                <dt>Role</dt><dd><span class="nx-badge nx-badge--brand">@u.Role</span></dd>
+                <dt>Status</dt><dd><span class="nx-badge nx-badge--@(u.IsActive ? "ok" : "bad")">@(u.IsActive ? "Active" : "Suspended")</span></dd>
+                <dt>Registered</dt><dd>@AdminUi.When(u.CreatedAt)</dd>
+                @if (Model.CustomerName is not null)
+                {
+                    <dt>Customer name</dt><dd>@Model.CustomerName</dd>
+                    <dt>Phone</dt><dd>@Model.CustomerPhone</dd>
+                    <dt>City</dt><dd>@Model.CustomerCity</dd>
+                }
+                @if (Model.EmployeeName is not null)
+                {
+                    <dt>Employee name</dt><dd>@Model.EmployeeName</dd>
+                    <dt>Designation</dt><dd>@(Model.EmployeeDesignation ?? "-")</dd>
+                }
+            </dl>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Account actions</h2></div>
+        <div class="nx-panel__body ad-actions">
+            @if (Model.IsSelf)
+            {
+                <p class="nx-muted">This is your own account. You cannot suspend it or change its role.</p>
+            }
+            else if (u.IsActive)
+            {
+                <form method="post" asp-action="SetStatus" asp-route-id="@u.UserId"
+                      onsubmit="return confirm('Suspend @u.Username? They will not be able to sign in.');">
+                    <input type="hidden" name="activate" value="false" />
+                    <button class="nx-btn nx-btn--danger" type="submit"><i class="bi bi-slash-circle"></i> Suspend account</button>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-action="SetStatus" asp-route-id="@u.UserId">
+                    <input type="hidden" name="activate" value="true" />
+                    <button class="nx-btn" type="submit"><i class="bi bi-check-circle"></i> Activate account</button>
+                </form>
+            }
+            <form method="post" asp-action="ResetPassword" asp-route-id="@u.UserId"
+                  onsubmit="return confirm('Make a new temporary password for @u.Username? The old password stops working.');">
+                <button class="nx-btn nx-btn--ghost" type="submit"><i class="bi bi-key"></i> Reset password</button>
+            </form>
+            <p class="nx-hint">A suspended user is blocked at the next sign-in. A session already open ends when its cookie expires.</p>
+        </div>
+    </section>
+</div>
+
+@if (Model.CustomerName is not null)
+{
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Order history</h2></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>Order</th><th>Type</th><th>Plan</th><th>Status</th><th>Placed</th></tr></thead>
+                <tbody>
+                    @foreach (var o in Model.Orders)
+                    {
+                        <tr>
+                            <td><a class="nx-id" asp-controller="Orders" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderId</a></td>
+                            <td>@o.TypeName</td>
+                            <td>@o.PlanName</td>
+                            <td><partial name="_OrderBadge" model="o.Status" /></td>
+                            <td>@AdminUi.Day(o.OrderDate)</td>
+                        </tr>
+                    }
+                    @if (Model.Orders.Count == 0)
+                    {
+                        <tr><td colspan="5" class="nx-muted text-center py-3">No orders yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Activity log</h2></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>By</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model.Activity)
+                {
+                    <tr>
+                        <td>@AdminUi.When(a.CreatedAt)</td>
+                        <td>@a.Username</td>
+                        <td><code>@a.Action</code></td>
+                        <td>@a.EntityType @a.EntityId @a.Details</td>
+                    </tr>
+                }
+                @if (Model.Activity.Count == 0)
+                {
+                    <tr><td colspan="4" class="nx-muted text-center py-3">No recorded admin activity for this user.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "My bills";
+    ViewData["Subtitle"] = "Monthly bills for your connections, including 12.24% service tax.";
+}
+
+<section class="nx-panel">
+    @* TODO: table of Invoices for this customer: month, account, plan + usage + equipment, tax, total, due date,
+       <partial name="_InvoiceBadge" model="invoice.Status" /> *@
+    <partial name="_EmptyState" model='new EmptyStateVm("bi-credit-card-2-front", "No bills yet", "Your first bill appears after your first full month of service.")' />
+</section>

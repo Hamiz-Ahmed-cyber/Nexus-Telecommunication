@@ -1,0 +1,62 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model QueueVm
+@{
+    // The four tabs of the queue: key used in the URL, and the label shown.
+    var tabs = new[]
+    {
+        (Key: "feasibility", Label: "Feasibility"),
+        (Key: "provision", Label: "To provision"),
+        (Key: "install", Label: "Installing"),
+        (Key: "rejected", Label: "Not feasible")
+    };
+}
+
+<nav class="tc-tabs" aria-label="Queue stages">
+    @foreach (var t in tabs)
+    {
+        var count = Model.Counts.TryGetValue(t.Key, out var n) ? n : 0;
+        <a class="tc-tab @(Model.Stage == t.Key ? "is-active" : "")" asp-action="Index" asp-route-stage="@t.Key">@t.Label <span>@count</span></a>
+    }
+</nav>
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="hidden" name="stage" value="@Model.Stage" />
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Order ID, name or phone" aria-label="Search" />
+    <button class="nx-btn" type="submit">Search</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index" asp-route-stage="@Model.Stage">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>City</th><th>Service / plan</th><th class="text-end">Lines</th><th>Status</th><th>Visit</th><th>Placed</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.Rows)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderId</a></td>
+                        <td>@o.CustomerName<br /><small class="nx-muted">@o.Phone</small></td>
+                        <td>@o.City</td>
+                        <td>@o.TypeName<br /><small class="nx-muted">@o.PlanName</small></td>
+                        <td class="text-end">@o.Connections</td>
+                        <td><partial name="~/Areas/Admin/Views/Shared/_OrderBadge.cshtml" model="o.Status" /></td>
+                        <td>
+                            @if (o.ScheduledDate is DateTime d)
+                            {
+                                @d.ToString("dd MMM, HH:mm")<br /><small class="nx-muted">@(o.Technician ?? "")</small>
+                            }
+                            else { <span class="nx-muted">not booked</span> }
+                        </td>
+                        <td>@AdminUi.Day(o.OrderDate)</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="8" class="nx-muted text-center py-4">Nothing in this stage.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

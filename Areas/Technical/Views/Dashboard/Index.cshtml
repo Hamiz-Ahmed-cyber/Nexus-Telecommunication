@@ -1,0 +1,93 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model TechDashboardVm
+
+<section class="ad-kpis" aria-label="Field numbers">
+    <a class="ad-kpi @(Model.AwaitingFeasibility > 0 ? "ad-kpi--warn" : "ad-kpi--neutral")" asp-controller="Orders" asp-action="Index" asp-route-stage="feasibility">
+        <i class="bi bi-geo-alt"></i>
+        <span class="ad-kpi__n">@Model.AwaitingFeasibility</span>
+        <span class="ad-kpi__l">Awaiting feasibility check</span>
+    </a>
+    <a class="ad-kpi ad-kpi--ok" asp-controller="Orders" asp-action="Index" asp-route-stage="provision">
+        <i class="bi bi-diagram-3"></i>
+        <span class="ad-kpi__n">@Model.ReadyToProvision</span>
+        <span class="ad-kpi__l">Ready to provision</span>
+    </a>
+    <a class="ad-kpi ad-kpi--info" asp-controller="Orders" asp-action="Index" asp-route-stage="install">
+        <i class="bi bi-tools"></i>
+        <span class="ad-kpi__n">@Model.InInstallation</span>
+        <span class="ad-kpi__l">In installation</span>
+    </a>
+    <a class="ad-kpi ad-kpi--brand" asp-controller="Connections" asp-action="Index" asp-route-status="Inactive">
+        <i class="bi bi-router"></i>
+        <span class="ad-kpi__n">@Model.InactiveConnections</span>
+        <span class="ad-kpi__l">Connections to activate</span>
+    </a>
+</section>
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Visits booked for today</h2></div>
+        <div class="nx-panel__body">
+            @if (Model.Today.Count == 0)
+            {
+                <p class="nx-muted mb-0">No installation visits are booked for today.</p>
+            }
+            else
+            {
+                <ul class="ad-feed">
+                    @foreach (var o in Model.Today)
+                    {
+                        <li>
+                            <span class="ad-feed__icon ad-feed__icon--info"><i class="bi bi-clock" aria-hidden="true"></i></span>
+                            <div class="ad-feed__text">
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderId</a>, @o.CustomerName
+                                <br /><small class="nx-muted">@o.City, @(o.Technician ?? "no technician")</small>
+                            </div>
+                            <time class="nx-muted">@o.ScheduledDate?.ToString("HH:mm")</time>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Your month</h2></div>
+        <div class="nx-panel__body">
+            <ul class="ad-todo">
+                <li><span><i class="bi bi-clipboard-check"></i> Feasibility checks you recorded</span><strong>@Model.MyChecksThisMonth</strong></li>
+                <li>
+                    <span><i class="bi bi-box-seam"></i> Equipment items low on stock</span>
+                    <a asp-controller="Stock" asp-action="Index">@Model.LowStockItems</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+</div>
+
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Waiting longest for a check</h2><a asp-controller="Orders" asp-action="Index">Open queue</a></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>City</th><th>Service</th><th>Status</th><th>Placed</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.Oldest)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-controller="Orders" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderId</a></td>
+                        <td>@o.CustomerName</td>
+                        <td>@o.City</td>
+                        <td>@o.TypeName</td>
+                        <td><partial name="~/Areas/Admin/Views/Shared/_OrderBadge.cshtml" model="o.Status" /></td>
+                        <td>@AdminUi.Day(o.OrderDate)</td>
+                    </tr>
+                }
+                @if (Model.Oldest.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-4">Nothing is waiting. Good work.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

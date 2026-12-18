@@ -1,0 +1,286 @@
+@model Nexus.ViewModels.CatalogPlanVm
+@{
+    ViewData["Title"] = $"{Model.PlanName} - Plan Details";
+    var relatedPlans = ViewBag.RelatedPlans as List<Nexus.Models.Plan> ?? new();
+    var cities = ViewBag.Cities as List<Nexus.Models.City> ?? new();
+}
+
+<div class="py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Storefront</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" asp-route-category="@Model.ConnectionTypeName" class="text-decoration-none text-muted">@Model.ConnectionTypeName</a></li>
+            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">@Model.PlanName</li>
+        </ol>
+    </nav>
+
+    <!-- Details Hero Banner -->
+    <div class="nx-details-hero nx-fade-in">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-1 font-mono">
+                        <i class="bi bi-hdd-network me-1"></i> @Model.ConnectionTypeName
+                    </span>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-1 font-mono fw-bold">
+                        <i class="bi bi-speedometer2 me-1"></i> @Model.Speed
+                    </span>
+                    @if (Model.IsPopular)
+                    {
+                        <span class="badge bg-success rounded-pill px-3 py-1 font-mono">
+                            <i class="bi bi-star-fill me-1"></i> Top Rated
+                        </span>
+                    }
+                </div>
+
+                <h1 class="display-4 fw-bold text-white mb-2 font-head">@Model.PlanName</h1>
+                <p class="text-white-50 lead mb-4" style="max-width: 620px;">
+                    Engineered for high-availability performance, low-latency transmission, and zero throttling during peak bandwidth hours.
+                </p>
+
+                <div class="d-flex flex-wrap align-items-baseline gap-2 mb-4">
+                    <span class="display-5 fw-bold text-white font-head">$@Model.BaseRate.ToString("N2")</span>
+                    <span class="text-white-50 fs-5">/@(Model.BillingMode == "Hourly" ? "hour" : "month")</span>
+                    <span class="text-white-50 ms-3 small font-mono">&bull; Refundable Deposit: $@Model.SecurityDeposit.ToString("N2")</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Order" asp-action="Checkout" asp-route-planId="@Model.PlanId"
+                       class="nx-btn nx-btn-accent px-4 py-3 fw-bold fs-6">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Place Guest Order for this Plan
+                    </a>
+                    <a href="#specs-section" class="nx-btn nx-btn-glass px-4 py-3">
+                        <i class="bi bi-cpu me-1"></i> View Technical Specs
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hardware Terminal Preview Card -->
+            <div class="col-lg-4 text-center">
+                <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-15 backdrop-blur text-start">
+                    <h5 class="text-white fw-bold mb-3 font-head"><i class="bi bi-router text-warning me-2"></i>Included Hardware</h5>
+                    <div class="p-3 bg-dark bg-opacity-50 rounded-3 mb-3 border border-white border-opacity-10">
+                        <div class="text-white fw-semibold mb-1">@Model.IncludedHardware</div>
+                        <small class="text-white-50">Enterprise grade terminal pre-configured with active network QoS.</small>
+                    </div>
+                    <ul class="list-unstyled text-light small mb-0">
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Free on-site installation</li>
+                        <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>100% Refundable security deposit</li>
+                        <li><i class="bi bi-check2 text-success me-2"></i>24/7 Remote diagnostics</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="row g-4" id="specs-section">
+        <!-- Left: Specifications & Interactive Coverage Check -->
+        <div class="col-lg-8">
+            <!-- Technical Specifications Table -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white nx-fade-in">
+                <h3 class="h4 fw-bold mb-4 font-head"><i class="bi bi-sliders text-success me-2"></i>Plan Specifications</h3>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="nx-spec-box">
+                            <span class="text-muted small d-block">Network Medium</span>
+                            <strong class="fs-5 text-dark">@Model.ConnectionTypeName Connection</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="nx-spec-box">
+                            <span class="text-muted small d-block">Rated Speed / Bandwidth</span>
+                            <strong class="fs-5 text-dark font-mono">@Model.Speed</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="nx-spec-box">
+                            <span class="text-muted small d-block">Billing Structure</span>
+                            <strong class="fs-5 text-dark">@Model.BillingMode</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="nx-spec-box">
+                            <span class="text-muted small d-block">Initial Security Deposit / Line</span>
+                            <strong class="fs-5 text-success font-mono">$@Model.SecurityDeposit.ToString("N2") (Refundable)</strong>
+                        </div>
+                    </div>
+                    @if (Model.LocalCallRate.HasValue)
+                    {
+                        <div class="col-md-6">
+                            <div class="nx-spec-box">
+                                <span class="text-muted small d-block">Local Voice Call Rate</span>
+                                <strong class="fs-5 text-dark font-mono">$@Model.LocalCallRate.Value.ToString("N2") / min</strong>
+                            </div>
+                        </div>
+                    }
+                    @if (Model.StdCallRate.HasValue)
+                    {
+                        <div class="col-md-6">
+                            <div class="nx-spec-box">
+                                <span class="text-muted small d-block">STD Long-Distance Rate</span>
+                                <strong class="fs-5 text-dark font-mono">$@Model.StdCallRate.Value.ToString("N2") / min</strong>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <h4 class="h5 fw-bold mb-3 font-head">Key Features & Guarantees</h4>
+                <ul class="nx-feature-list mb-0">
+                    @foreach (var highlight in Model.Highlights)
+                    {
+                        <li>
+                            <i class="bi bi-check-circle-fill nx-feature-icon"></i>
+                            <span>@highlight</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <!-- Instant Coverage Simulator -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white nx-fade-in">
+                <h4 class="h5 fw-bold mb-2 font-head"><i class="bi bi-geo-alt text-primary me-2"></i>Check City Availability & Dispatch SLA</h4>
+                <p class="text-muted small mb-3">Select your city to simulate technician inspection turnaround time for this plan.</p>
+                
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-8">
+                        <select class="form-select form-select-lg" id="cityCheckSelect">
+                            <option value="">-- Choose your city --</option>
+                            @foreach (var city in cities)
+                            {
+                                <option value="@city.CityName">@city.CityName (@city.CityCode.Trim())</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="nx-btn nx-btn-primary w-100 py-3 fw-bold" type="button" id="btnSimulateCoverage">
+                            Check Feasibility
+                        </button>
+                    </div>
+                </div>
+
+                <div id="coverageResultBox" class="mt-3 p-3 rounded-3 bg-light border" style="display: none;">
+                    <div class="d-flex align-items-center gap-2 text-success fw-bold">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span id="coverageText">Coverage Verified</span>
+                    </div>
+                    <small class="text-muted d-block mt-1">Technicians dispatched within 24 hours of guest checkout.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Interactive Order Calculator Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top bg-white nx-fade-in" style="top: 85px;">
+                <h4 class="fw-bold mb-3 font-head border-bottom pb-2">Order Calculator</h4>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small text-muted">Number of Connection Lines</label>
+                    <div class="input-group">
+                        <button class="btn btn-outline-secondary" type="button" id="btnQtyMinus">-</button>
+                        <input type="number" id="qtyCalcInput" class="form-control text-center font-mono fw-bold" value="1" min="1" max="50" />
+                        <button class="btn btn-outline-secondary" type="button" id="btnQtyPlus">+</button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="chkCorporateDiscount" />
+                        <label class="form-check-label small fw-semibold" for="chkCorporateDiscount">
+                            Corporate Account (10% Deposit Discount)
+                        </label>
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Base Monthly Plan Rate:</span>
+                    <strong class="text-dark font-mono">$@Model.BaseRate.ToString("N2")</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small text-muted">
+                    <span>Deposit per Line:</span>
+                    <strong class="text-dark font-mono">$@Model.SecurityDeposit.ToString("N2")</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2 small text-muted" id="discountCalcRow" style="display: none;">
+                    <span class="text-success">Corporate Discount (10%):</span>
+                    <strong class="text-success font-mono" id="discountCalcText">-$0.00</strong>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
+                    <div>
+                        <strong class="d-block font-head">Deposit Payable:</strong>
+                        <small class="text-muted" style="font-size: 0.75rem;">Payable upon feasibility</small>
+                    </div>
+                    <span class="h4 fw-bold text-success font-mono mb-0" id="depositCalcTotal">$@Model.SecurityDeposit.ToString("N2")</span>
+                </div>
+
+                <div class="mt-4">
+                    <a id="btnOrderLink" asp-controller="Order" asp-action="Checkout" asp-route-planId="@Model.PlanId"
+                       class="nx-btn nx-btn-primary w-100 py-3 fw-bold text-center">
+                        <i class="bi bi-cart3 me-1"></i> Order as Guest Now
+                    </a>
+                    <small class="text-muted text-center d-block mt-2" style="font-size: 0.75rem;">
+                        No account or advance payment needed
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const unitDeposit = @Model.SecurityDeposit;
+        const qtyInput = document.getElementById('qtyCalcInput');
+        const chkCorporate = document.getElementById('chkCorporateDiscount');
+        const discountRow = document.getElementById('discountCalcRow');
+        const discountText = document.getElementById('discountCalcText');
+        const totalText = document.getElementById('depositCalcTotal');
+        const btnMinus = document.getElementById('btnQtyMinus');
+        const btnPlus = document.getElementById('btnQtyPlus');
+
+        function updateCalc() {
+            let qty = parseInt(qtyInput.value) || 1;
+            if (qty < 1) qty = 1;
+            qtyInput.value = qty;
+
+            const isCorp = chkCorporate.checked;
+            const grossDeposit = unitDeposit * qty;
+            const discount = isCorp ? (grossDeposit * 0.10) : 0;
+            const payable = grossDeposit - discount;
+
+            if (isCorp) {
+                discountRow.style.display = 'flex';
+                discountText.textContent = '-$' + discount.toFixed(2);
+            } else {
+                discountRow.style.display = 'none';
+            }
+
+            totalText.textContent = '$' + payable.toFixed(2);
+        }
+
+        btnMinus.addEventListener('click', () => { qtyInput.value = Math.max(1, (parseInt(qtyInput.value) || 1) - 1); updateCalc(); });
+        btnPlus.addEventListener('click', () => { qtyInput.value = (parseInt(qtyInput.value) || 1) + 1; updateCalc(); });
+        qtyInput.addEventListener('input', updateCalc);
+        chkCorporate.addEventListener('change', updateCalc);
+
+        // Coverage Simulator
+        const btnSimulate = document.getElementById('btnSimulateCoverage');
+        const citySelect = document.getElementById('cityCheckSelect');
+        const resultBox = document.getElementById('coverageResultBox');
+        const coverageText = document.getElementById('coverageText');
+
+        btnSimulate.addEventListener('click', () => {
+            const city = citySelect.value;
+            if (!city) {
+                alert('Please select a city first.');
+                return;
+            }
+            resultBox.style.display = 'block';
+            coverageText.textContent = `High-Density Optical Coverage Verified in ${city}`;
+        });
+    </script>
+}

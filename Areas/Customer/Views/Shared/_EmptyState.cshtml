@@ -1,0 +1,12 @@
+@* Empty list / nothing-here-yet block.
+   Usage: <partial name="_EmptyState" model='new EmptyStateVm("bi-receipt", "No orders yet", "Text", "Place an order", "Orders", "Create")' /> *@
+@model EmptyStateVm
+<div class="nx-empty">
+    <i class="bi @Model.Icon" aria-hidden="true"></i>
+    <h3>@Model.Heading</h3>
+    <p>@Model.Text</p>
+    @if (Model.ActionText is not null && Model.Controller is not null)
+    {
+        <a class="nx-btn" asp-area="Customer" asp-controller="@Model.Controller" asp-action="@Model.Action">@Model.ActionText</a>
+    }
+</div>

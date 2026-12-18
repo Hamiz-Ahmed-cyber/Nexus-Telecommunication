@@ -1,0 +1,64 @@
+@model RetailDashboardVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-controller="Customers" asp-action="Create"><i class="bi bi-person-plus"></i> Register customer</a>
+    <a class="nx-btn" asp-controller="Orders" asp-action="Create"><i class="bi bi-plus-lg"></i> New order</a>
+}
+
+@if (Model.NeedsOutlet)
+{
+    <div class="alert alert-warning" role="alert">
+        <strong>No outlet is assigned to your account.</strong> You can register customers, but orders need an outlet. Ask the admin to assign one.
+    </div>
+}
+
+<section class="ad-kpis" aria-label="Today at the counter">
+    <div class="ad-kpi ad-kpi--brand">
+        <i class="bi bi-bag-plus"></i>
+        <span class="ad-kpi__n">@Model.MyOrdersToday</span>
+        <span class="ad-kpi__l">Orders I placed today</span>
+    </div>
+    <div class="ad-kpi ad-kpi--ok">
+        <i class="bi bi-cash-coin"></i>
+        <span class="ad-kpi__n">@AdminUi.Money(Model.MyDepositsToday)</span>
+        <span class="ad-kpi__l">Deposits I collected today</span>
+    </div>
+    <a class="ad-kpi @(Model.UnpaidDeposits > 0 ? "ad-kpi--warn" : "ad-kpi--neutral")" asp-controller="Orders" asp-action="Index" asp-route-status="Pending">
+        <i class="bi bi-hourglass-split"></i>
+        <span class="ad-kpi__n">@Model.UnpaidDeposits</span>
+        <span class="ad-kpi__l">Orders with deposit due</span>
+    </a>
+    <a class="ad-kpi ad-kpi--info" asp-controller="Customers" asp-action="Index">
+        <i class="bi bi-people"></i>
+        <span class="ad-kpi__n">@Model.TotalCustomers</span>
+        <span class="ad-kpi__l">Customers on file</span>
+    </a>
+</section>
+
+<section class="nx-panel">
+    <div class="nx-panel__head">
+        <h2>Latest orders at @(Model.OutletName ?? "your outlet")</h2>
+        <a asp-controller="Orders" asp-action="Index">View all</a>
+    </div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Plan</th><th class="text-end">Deposit</th><th>Status</th><th>Placed</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.Recent)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-controller="Orders" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderId</a></td>
+                        <td>@o.CustomerName</td>
+                        <td>@o.PlanName</td>
+                        <td class="text-end"><partial name="_DepositBadge" model="o" /></td>
+                        <td><partial name="~/Areas/Admin/Views/Shared/_OrderBadge.cshtml" model="o.Status" /></td>
+                        <td>@AdminUi.Day(o.OrderDate)</td>
+                    </tr>
+                }
+                @if (Model.Recent.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-4">No orders at this outlet yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

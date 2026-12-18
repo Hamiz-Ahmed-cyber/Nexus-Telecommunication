@@ -1,0 +1,39 @@
+@model List<AdmVendorRow>
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New vendor</a>
+}
+<partial name="_StockTabs" />
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Vendor</th><th>Contact</th><th>Phone</th><th>Email</th><th>Models</th><th>Units</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td><strong>@v.Name</strong></td>
+                        <td>@(v.ContactPerson ?? "-")</td>
+                        <td>@(v.Phone ?? "-")</td>
+                        <td>@(v.Email ?? "-")</td>
+                        <td>@v.Items</td>
+                        <td>@v.Units</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@v.VendorId">Edit</a>
+                            @if (v.Items == 0)
+                            {
+                                <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@v.VendorId"
+                                      onsubmit="return confirm('Delete @v.Name?');">
+                                    <button class="btn btn-link p-0 ms-2 text-danger" type="submit">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">No vendors yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

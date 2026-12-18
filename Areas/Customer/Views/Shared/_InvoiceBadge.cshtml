@@ -1,0 +1,3 @@
+@* Invoice status chip. Usage: <partial name="_InvoiceBadge" model="invoice.Status" /> *@
+@model InvoiceStatus
+<span class="nx-badge nx-badge--@Model.Tone()">@Model.Label()</span>

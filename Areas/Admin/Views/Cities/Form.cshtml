@@ -1,0 +1,29 @@
+@model AdmCityForm
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" autocomplete="off">
+            <input type="hidden" asp-for="CityId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">City name</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Code" class="form-label">City code (3 digits)</label>
+                @if (Model.CodeLocked)
+                {
+                    <input asp-for="Code" class="form-control" readonly />
+                    <div class="form-text">Locked: connections in this city already carry this code in their Account IDs.</div>
+                }
+                else
+                {
+                    <input asp-for="Code" class="form-control" maxlength="3" inputmode="numeric" />
+                    <span asp-validation-for="Code" class="text-danger"></span>
+                }
+            </div>
+            <button class="nx-btn" type="submit">@(Model.IsNew ? "Add city" : "Save changes")</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</section>

@@ -1,0 +1,114 @@
+@model DashboardVm
+@{
+    ViewData["Title"] = $"Welcome back, {Model.FirstName}";
+    ViewData["Subtitle"] = "Your orders, connections and bills in one place.";
+}
+@section PageActions {
+    <a class="nx-btn" asp-area="Customer" asp-controller="Orders" asp-action="Create"><i class="bi bi-plus-lg"></i> Place an order</a>
+}
+
+<div class="nx-stack">
+
+    <section class="nx-panel nx-summary" aria-label="Account summary">
+        <div class="nx-summary__item">
+            <div class="nx-summary__label">Active connections</div>
+            <div class="nx-summary__value">@Model.ActiveConnections</div>
+            <div class="nx-summary__note">in service now</div>
+        </div>
+        <div class="nx-summary__item">
+            <div class="nx-summary__label">Orders in progress</div>
+            <div class="nx-summary__value">@Model.OpenOrders</div>
+            <div class="nx-summary__note">waiting to go live</div>
+        </div>
+        <div class="nx-summary__item">
+            <div class="nx-summary__label">Unpaid bills</div>
+            <div class="nx-summary__value">@Model.UnpaidTotal.Money()</div>
+            <div class="nx-summary__note">@Model.UnpaidInvoices @(Model.UnpaidInvoices == 1 ? "bill" : "bills")</div>
+        </div>
+        <div class="nx-summary__item">
+            <div class="nx-summary__label">Next bill due</div>
+            <div class="nx-summary__value">@(Model.NextDueDate?.ToString("dd MMM") ?? "None")</div>
+            <div class="nx-summary__note">@(Model.NextDueDate is null ? "you're up to date" : Model.NextDueDate.Value.Year.ToString())</div>
+        </div>
+    </section>
+
+    @if (Model.LatestOpenOrder is { } latest)
+    {
+        <section class="nx-panel">
+            <div class="nx-panel__head">
+                <h2>Your latest order <span class="nx-id nx-muted">@latest.OrderId</span></h2>
+                <partial name="_StatusBadge" model="latest.Status" />
+            </div>
+            <div class="nx-panel__body">
+                <partial name="_OrderPath" model="latest.Status" />
+                <p class="nx-muted mb-0 mt-3">
+                    @latest.ConnectionType, @latest.PlanName, @latest.Connections @(latest.Connections == 1 ? "connection" : "connections"),
+                    placed @latest.OrderDate.ShortDate().
+                    <a asp-area="Customer" asp-controller="Track" asp-action="Index" asp-route-id="@latest.OrderId">See details</a>
+                </p>
+            </div>
+        </section>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="nx-panel">
+                <div class="nx-panel__head">
+                    <h2>Recent orders</h2>
+                    <a asp-area="Customer" asp-controller="Orders" asp-action="Index">View all</a>
+                </div>
+                @if (Model.RecentOrders.Count == 0)
+                {
+                    <partial name="_EmptyState" model='new EmptyStateVm("bi-receipt", "No orders yet", "Choose a dial-up, broadband or landline plan and we will take it from there.", "Place an order", "Orders", "Create")' />
+                }
+                else
+                {
+                    <div class="nx-scroll nx-table-responsive">
+                        <table class="nx-table">
+                            <thead>
+                                <tr><th>Order ID</th><th>Service</th><th>Plan</th><th>Placed</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var o in Model.RecentOrders)
+                                {
+                                    <tr>
+                                        <td><a class="nx-id" asp-area="Customer" asp-controller="Track" asp-action="Index" asp-route-id="@o.OrderId">@o.OrderId</a></td>
+                                        <td>@o.ConnectionType</td>
+                                        <td>@o.PlanName</td>
+                                        <td>@o.OrderDate.ShortDate()</td>
+                                        <td><partial name="_StatusBadge" model="o.Status" /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="nx-stack">
+                <section class="nx-panel">
+                    <div class="nx-panel__head"><h2>Track an order or connection</h2></div>
+                    <div class="nx-panel__body">
+                        <form class="nx-track" method="get" asp-area="Customer" asp-controller="Track" asp-action="Index">
+                            <label class="visually-hidden" for="trackId">Order ID or Account ID</label>
+                            <input id="trackId" class="form-control" type="text" name="id" maxlength="16" autocomplete="off" placeholder="D0000000001" />
+                            <button class="nx-btn" type="submit">Track</button>
+                        </form>
+                        <div class="nx-hint">Order IDs have 11 characters. Account IDs have 16.</div>
+                    </div>
+                </section>
+
+                <section class="nx-panel">
+                    <div class="nx-panel__head"><h2>Quick links</h2></div>
+                    <ul class="nx-actions">
+                        <li><a asp-area="Customer" asp-controller="Orders" asp-action="Create"><i class="bi bi-plus-circle"></i>Place an order<i class="bi bi-chevron-right"></i></a></li>
+                        <li><a asp-area="Customer" asp-controller="Bills" asp-action="Index"><i class="bi bi-credit-card-2-front"></i>View my bills<i class="bi bi-chevron-right"></i></a></li>
+                        <li><a asp-area="Customer" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>Update contact details<i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

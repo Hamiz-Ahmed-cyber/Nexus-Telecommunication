@@ -1,0 +1,38 @@
+@model List<AdmCityRow>
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New city</a>
+}
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>City</th><th>Code</th><th>Customers</th><th>Outlets</th><th>Connections</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><strong>@c.Name</strong></td>
+                        <td class="nx-id">@c.Code</td>
+                        <td>@c.Customers</td>
+                        <td>@c.Outlets</td>
+                        <td>@c.Connections</td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@c.CityId">Edit</a>
+                            @if (!c.InUse)
+                            {
+                                <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@c.CityId"
+                                      onsubmit="return confirm('Delete @c.Name?');">
+                                    <button class="btn btn-link p-0 ms-2 text-danger" type="submit">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-4">No cities yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<p class="nx-hint">The 3-digit code becomes part of every Account ID in that city, so it is locked once a connection exists there. A city in use cannot be deleted.</p>

@@ -1,0 +1,52 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model ConnectionDetailsVm
+@{
+    var c = Model.Connection;
+}
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Index"><i class="bi bi-arrow-left"></i> All connections</a>
+    <a class="nx-btn nx-btn--ghost" asp-controller="Orders" asp-action="Details" asp-route-id="@c.OrderId">Order @c.OrderId</a>
+}
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2><span class="nx-id">@c.AccountId</span></h2><partial name="_ConnBadge" model="c.Status" /></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Customer</dt><dd>@c.CustomerName (@Model.Phone)</dd>
+                <dt>Plan</dt><dd>@c.PlanName</dd>
+                <dt>City</dt><dd>@c.City</dd>
+                <dt>Equipment</dt><dd>@(c.Equipment ?? "none")</dd>
+                <dt>Site address</dt><dd>@Model.InstallationAddress</dd>
+                <dt>@(c.Status == ConnectionStatus.Active ? "Active since" : "Provisioned")</dt><dd>@AdminUi.When(c.ActivatedAt)</dd>
+                @if (c.DeactivatedAt is DateTime off) { <dt>Deactivated</dt><dd>@AdminUi.When(off)</dd> }
+                <dt>Order status</dt><dd><partial name="~/Areas/Admin/Views/Shared/_OrderBadge.cshtml" model="Model.OrderStatus" /></dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Actions</h2></div>
+        <div class="nx-panel__body ad-actions">
+            @if (c.Status != ConnectionStatus.Active)
+            {
+                <form method="post" asp-action="Activate" asp-route-id="@c.AccountId"
+                      onsubmit="return confirm('Activate this connection? Do this only after the installation is done.');">
+                    <button class="nx-btn" type="submit"><i class="bi bi-lightning-charge"></i> Activate connection</button>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-action="Deactivate" asp-route-id="@c.AccountId" class="w-100"
+                      onsubmit="return confirm('Deactivate this connection?');">
+                    <label class="form-label" for="reason">Deactivate this connection</label>
+                    <div class="tc-inline">
+                        <input id="reason" name="reason" class="form-control" maxlength="200" placeholder="Reason (required)" />
+                        <button class="nx-btn nx-btn--danger" type="submit">Deactivate</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </section>
+</div>

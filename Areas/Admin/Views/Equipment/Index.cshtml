@@ -1,0 +1,76 @@
+@model AdmEquipmentListVm
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New equipment</a>
+}
+<partial name="_StockTabs" />
+
+<div class="ad-kpis mb-3">
+    <div class="ad-kpi ad-kpi--brand"><span>Units on the shelf</span><strong>@Model.TotalUnits</strong></div>
+    <div class="ad-kpi @(Model.LowCount > 0 ? "ad-kpi--warn" : "ad-kpi--ok")"><span>Models running low</span><strong>@Model.LowCount</strong></div>
+</div>
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Search model or vendor" aria-label="Search" />
+    <select name="type" class="form-select" aria-label="Type">
+        <option value="">Modems and routers</option>
+        <option value="Modem" selected="@(Model.Type == "Modem")">Modems</option>
+        <option value="Router" selected="@(Model.Type == "Router")">Routers</option>
+    </select>
+    <select name="vendorId" class="form-select" aria-label="Vendor">
+        <option value="">All vendors</option>
+        @foreach (var v in Model.Vendors)
+        {
+            <option value="@v.Value" selected="@(Model.VendorId.ToString() == v.Value)">@v.Text</option>
+        }
+    </select>
+    <label class="form-check-label d-flex align-items-center gap-1">
+        <input type="checkbox" class="form-check-input" name="lowOnly" value="true" checked="@Model.LowOnly" /> Low stock only
+    </label>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Type</th><th>Model</th><th>Vendor</th><th>Price</th><th>Monthly</th><th>In stock</th><th>Installed</th><th>Adjust stock</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var e in Model.Rows)
+                {
+                    <tr>
+                        <td>@e.Type</td>
+                        <td><strong>@e.Model</strong></td>
+                        <td>@e.Vendor</td>
+                        <td>@AdminUi.Money(e.UnitPrice)</td>
+                        <td>@AdminUi.Money(e.MonthlyCharge)</td>
+                        <td><span class="nx-badge nx-badge--@(e.Low ? "bad" : "ok")">@e.Stock@(e.Low ? " low" : "")</span></td>
+                        <td>@e.InUse</td>
+                        <td>
+                            <form method="post" asp-action="Adjust" asp-route-id="@e.EquipmentId" class="d-flex gap-1">
+                                <input type="number" name="delta" class="form-control form-control-sm" style="width:5.5rem" placeholder="+10 / -2" aria-label="Units to add or remove" required />
+                                <input type="text" name="reason" class="form-control form-control-sm" style="width:9rem" placeholder="Reason" aria-label="Reason" maxlength="100" />
+                                <button class="nx-btn nx-btn--ghost" type="submit">Apply</button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@e.EquipmentId">Edit</a>
+                            @if (e.InUse == 0)
+                            {
+                                <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@e.EquipmentId"
+                                      onsubmit="return confirm('Delete @e.Model?');">
+                                    <button class="btn btn-link p-0 ms-2 text-danger" type="submit">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="9" class="nx-muted text-center py-4">No equipment matches these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="_Pager" model="Model.Pager" />
+<p class="nx-hint">Type a positive number to add stock (a delivery) or a negative one to remove it (a reason is required). Stock also drops by itself when Technical provisions a connection. "Low" means fewer than @AdmStock.LowLevel units.</p>

@@ -1,0 +1,51 @@
+@model ReceiptVm
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Receipt @Model.PaymentId</title>
+    <style>
+        body { font-family: "Segoe UI", Arial, sans-serif; color: #12202b; margin: 0; background: #f2f4f1; }
+        .sheet { max-width: 420px; margin: 24px auto; background: #fff; padding: 24px; border: 1px solid #d8ddd9; border-radius: 10px; }
+        h1 { font-size: 1.25rem; margin: 0 0 2px; color: #3b2a55; }
+        .sub { color: #5b6b76; font-size: .85rem; margin-bottom: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        td { padding: 5px 0; vertical-align: top; }
+        td:last-child { text-align: right; }
+        .mono { font-family: Consolas, monospace; }
+        .total td { border-top: 2px solid #12202b; font-weight: 700; padding-top: 8px; }
+        hr { border: 0; border-top: 1px dashed #b8c0bb; margin: 14px 0; }
+        .foot { text-align: center; color: #5b6b76; font-size: .8rem; margin-top: 14px; }
+        .actions { text-align: center; margin-bottom: 16px; }
+        button { padding: 8px 18px; border: 0; border-radius: 8px; background: #3b2a55; color: #fff; font-weight: 600; cursor: pointer; }
+        @@media print { body { background: #fff; } .sheet { border: 0; margin: 0 auto; } .actions { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="actions"><button type="button" onclick="window.print()">Print</button> <a href="@Url.Action("Index", "Dashboard", new { area = "Accounts" })">Back to accounts</a></div>
+        <h1>Nexus Communication</h1>
+        <div class="sub">Payment receipt #@Model.PaymentId</div>
+
+        <table>
+            <tr><td>Date (UTC)</td><td>@AdminUi.When(Model.PaidAt)</td></tr>
+            <tr><td>Customer</td><td>@Model.CustomerName</td></tr>
+            <tr><td>Reference</td><td class="mono">@Model.Reference</td></tr>
+            <tr><td>For</td><td>@Model.Description</td></tr>
+            <tr><td>Method</td><td>@Model.Method</td></tr>
+        </table>
+        <hr />
+        <table>
+            <tr class="total"><td>Amount received</td><td>@AccUi.Money(Model.Amount)</td></tr>
+            <tr><td>Total due on this @Model.Type.ToLower()</td><td>@AccUi.Money(Model.DueTotal)</td></tr>
+            <tr><td>Paid to date</td><td>@AccUi.Money(Model.PaidToDate)</td></tr>
+            <tr><td>Balance</td><td>@AccUi.Money(Model.Balance)</td></tr>
+        </table>
+        <div class="foot">Received by @Model.ReceivedBy.<br />Keep this slip as proof of payment.</div>
+    </div>
+</body>
+</html>

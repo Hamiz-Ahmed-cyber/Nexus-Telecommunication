@@ -1,0 +1,65 @@
+@model CustomerFormVm
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="CustomerId" />
+
+<div class="mb-3">
+    <label class="form-label d-block">Customer type</label>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="CustomerType" id="ct-ind" value="Individual" checked="@(Model.CustomerType != "Corporate")" />
+        <label class="form-check-label" for="ct-ind">Individual</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="CustomerType" id="ct-corp" value="Corporate" checked="@(Model.CustomerType == "Corporate")" />
+        <label class="form-check-label" for="ct-corp">Corporate</label>
+    </div>
+    <span asp-validation-for="CustomerType" class="text-danger d-block"></span>
+</div>
+
+<div class="mb-3" id="company-row">
+    <label asp-for="CompanyName" class="form-label">Company name</label>
+    <input asp-for="CompanyName" class="form-control" />
+    <span asp-validation-for="CompanyName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="FullName" class="form-label">Full name (contact person)</label>
+    <input asp-for="FullName" class="form-control" autocomplete="off" />
+    <span asp-validation-for="FullName" class="text-danger"></span>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" inputmode="tel" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Email" class="form-label">Email (optional)</label>
+        <input asp-for="Email" class="form-control" type="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(Model.DuplicateOf))
+{
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="AllowDuplicatePhone" id="dupe" value="true" />
+        <label class="form-check-label" for="dupe">It is a different person who shares this number. Register anyway.</label>
+    </div>
+}
+<div class="mb-3">
+    <label asp-for="Address" class="form-label"></label>
+    <input asp-for="Address" class="form-control" />
+    <span asp-validation-for="Address" class="text-danger"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="CityId" class="form-label">City</label>
+    <select asp-for="CityId" asp-items="Model.Cities" class="form-select"><option value="">Choose a city</option></select>
+    <span asp-validation-for="CityId" class="text-danger"></span>
+</div>
+
+<script>
+    (function () {
+        var corp = document.getElementById('ct-corp'), ind = document.getElementById('ct-ind'), row = document.getElementById('company-row');
+        function sync() { row.style.display = corp.checked ? '' : 'none'; }
+        corp.addEventListener('change', sync); ind.addEventListener('change', sync); sync();
+    })();
+</script>

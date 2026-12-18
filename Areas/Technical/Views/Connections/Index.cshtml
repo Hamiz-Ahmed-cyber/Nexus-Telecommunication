@@ -1,0 +1,57 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model ConnectionListVm
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Account ID, order or customer" aria-label="Search" />
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">Any status</option>
+        <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+        <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+    </select>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Account ID</th><th>Customer</th><th>Plan</th><th>City</th><th>Equipment</th><th>Status</th><th>Since</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Rows)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-action="Details" asp-route-id="@c.AccountId">@c.AccountId</a></td>
+                        <td>@c.CustomerName</td>
+                        <td>@c.PlanName</td>
+                        <td>@c.City</td>
+                        <td>@(c.Equipment ?? "none")</td>
+                        <td><partial name="_ConnBadge" model="c.Status" /></td>
+                        <td>@AdminUi.Day(c.ActivatedAt)</td>
+                        <td class="text-end">
+                            @if (c.Status != ConnectionStatus.Active)
+                            {
+                                <form method="post" asp-action="Activate" asp-route-id="@c.AccountId" class="d-inline">
+                                    <button class="nx-btn" type="submit">Activate</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="Deactivate" asp-route-id="@c.AccountId" class="d-inline"
+                                      onsubmit="return confirm('Deactivate this connection?');">
+                                    <input type="hidden" name="reason" value="Deactivated from list" />
+                                    <button class="nx-btn nx-btn--danger" type="submit">Deactivate</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="8" class="nx-muted text-center py-4">No connections match.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

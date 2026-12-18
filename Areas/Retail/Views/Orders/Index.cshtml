@@ -1,0 +1,53 @@
+@model RetailOrderListVm
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New order</a>
+}
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Order ID, name or phone" aria-label="Search" />
+    <select name="scope" class="form-select" aria-label="Which orders">
+        <option value="outlet" selected="@(Model.Scope == "outlet")">My outlet</option>
+        <option value="mine" selected="@(Model.Scope == "mine")">Placed by me</option>
+        <option value="online" selected="@(Model.Scope == "online")">Online orders</option>
+        <option value="all" selected="@(Model.Scope == "all")">Everything</option>
+    </select>
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="">Any status</option>
+        @foreach (var s in Enum.GetValues<OrderStatus>())
+        {
+            <option value="@s" selected="@(Model.Status == s.ToString())">@AdminUi.Label(s)</option>
+        }
+    </select>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Type / plan</th><th class="text-end">Lines</th><th class="text-end">Deposit</th><th>Status</th><th>Placed</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.Rows)
+                {
+                    <tr>
+                        <td>
+                            <a class="nx-id" asp-action="Details" asp-route-id="@o.OrderId">@o.OrderId</a>
+                            @if (o.Online) { <br /><small class="nx-muted">online</small> }
+                        </td>
+                        <td>@o.CustomerName<br /><small class="nx-muted">@o.Phone</small></td>
+                        <td>@o.TypeName<br /><small class="nx-muted">@o.PlanName</small></td>
+                        <td class="text-end">@o.Connections</td>
+                        <td class="text-end"><partial name="_DepositBadge" model="o" /></td>
+                        <td><partial name="~/Areas/Admin/Views/Shared/_OrderBadge.cshtml" model="o.Status" /></td>
+                        <td>@AdminUi.Day(o.OrderDate)</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">No orders match.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

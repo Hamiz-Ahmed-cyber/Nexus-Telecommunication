@@ -1,0 +1,89 @@
+@model AccDashboardVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-controller="Usage" asp-action="Index"><i class="bi bi-clock-history"></i> Enter usage</a>
+    <a class="nx-btn" asp-controller="Invoices" asp-action="Generate"><i class="bi bi-lightning-charge"></i> Generate invoices</a>
+}
+
+<section class="ad-kpis" aria-label="Money numbers">
+    <div class="ad-kpi ad-kpi--ok">
+        <i class="bi bi-cash-coin"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.CollectedToday)</span>
+        <span class="ad-kpi__l">Collected today</span>
+    </div>
+    <div class="ad-kpi ad-kpi--brand">
+        <i class="bi bi-calendar-month"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.CollectedMonth)</span>
+        <span class="ad-kpi__l">Collected this month</span>
+    </div>
+    <a class="ad-kpi @(Model.Outstanding > 0 ? "ad-kpi--warn" : "ad-kpi--neutral")" asp-controller="Reports" asp-action="Outstanding">
+        <i class="bi bi-hourglass-split"></i>
+        <span class="ad-kpi__n">@AccUi.Money(Model.Outstanding)</span>
+        <span class="ad-kpi__l">Owed on unpaid bills</span>
+    </a>
+    <a class="ad-kpi @(Model.OverdueCount > 0 ? "ad-kpi--warn" : "ad-kpi--neutral")" asp-controller="Invoices" asp-action="Index" asp-route-status="Overdue">
+        <i class="bi bi-exclamation-octagon"></i>
+        <span class="ad-kpi__n">@Model.OverdueCount</span>
+        <span class="ad-kpi__l">Overdue bills (@AccUi.Money(Model.OverdueAmount))</span>
+    </a>
+    <a class="ad-kpi @(Model.DepositsDue > 0 ? "ad-kpi--warn" : "ad-kpi--neutral")" asp-controller="Deposits" asp-action="Index">
+        <i class="bi bi-piggy-bank"></i>
+        <span class="ad-kpi__n">@Model.DepositsDue</span>
+        <span class="ad-kpi__l">Deposits still due (@AccUi.Money(Model.DepositsDueAmount))</span>
+    </a>
+    <a class="ad-kpi @(Model.ConnectionsNotBilled > 0 ? "ad-kpi--info" : "ad-kpi--neutral")" asp-controller="Invoices" asp-action="Generate">
+        <i class="bi bi-receipt"></i>
+        <span class="ad-kpi__n">@Model.ConnectionsNotBilled</span>
+        <span class="ad-kpi__l">Not billed yet this month (@Model.InvoicesThisMonth invoiced)</span>
+    </a>
+</section>
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Latest payments</h2><a asp-controller="Payments" asp-action="Index">View all</a></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>When</th><th>Customer</th><th>For</th><th class="text-end">Amount</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.RecentPayments)
+                    {
+                        <tr>
+                            <td>@AdminUi.When(p.PaidAt)</td>
+                            <td>@p.Customer</td>
+                            <td><span class="nx-badge nx-badge--neutral">@AccUi.TypeLabel(p.Type)</span></td>
+                            <td class="text-end ac-money">@AccUi.Money(p.Amount)</td>
+                            <td class="text-end"><a asp-controller="Payments" asp-action="Receipt" asp-route-id="@p.PaymentId">Receipt</a></td>
+                        </tr>
+                    }
+                    @if (Model.RecentPayments.Count == 0)
+                    {
+                        <tr><td colspan="5" class="nx-muted text-center py-4">No payments recorded yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Oldest overdue bills</h2><a asp-controller="Invoices" asp-action="Index" asp-route-status="Overdue">View all</a></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th class="text-end">Balance</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.OverdueInvoices)
+                    {
+                        <tr>
+                            <td><a class="nx-id" asp-controller="Invoices" asp-action="Details" asp-route-id="@i.InvoiceId">#@i.InvoiceId</a></td>
+                            <td>@i.CustomerName</td>
+                            <td>@AccUi.Day(i.DueDate)</td>
+                            <td class="text-end ac-money">@AccUi.Money(i.Balance)</td>
+                        </tr>
+                    }
+                    @if (Model.OverdueInvoices.Count == 0)
+                    {
+                        <tr><td colspan="4" class="nx-muted text-center py-4">Nothing is overdue.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

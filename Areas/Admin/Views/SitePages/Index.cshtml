@@ -1,0 +1,42 @@
+@model List<AdmPageRow>
+@section PageActions {
+    <a class="nx-btn" asp-action="Create"><i class="bi bi-plus-lg"></i> New page</a>
+}
+<partial name="_SettingsTabs" />
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Title</th><th>Address</th><th>Status</th><th>Last edited</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><strong>@p.Title</strong></td>
+                        <td><code>/info/@p.Slug</code></td>
+                        <td><span class="nx-badge nx-badge--@(p.IsPublished ? "ok" : "neutral")">@(p.IsPublished ? "Published" : "Hidden")</span></td>
+                        <td>@AdminUi.When(p.UpdatedAt)<div class="nx-muted small">@p.UpdatedBy</div></td>
+                        <td class="text-end text-nowrap">
+                            @if (p.IsPublished)
+                            {
+                                <a href="~/info/@p.Slug" target="_blank" rel="noopener">View</a>
+                            }
+                            <a class="ms-2" asp-action="Edit" asp-route-id="@p.SitePageId">Edit</a>
+                            <form class="d-inline" method="post" asp-action="SetPublished" asp-route-id="@p.SitePageId">
+                                <input type="hidden" name="publish" value="@(p.IsPublished ? "false" : "true")" />
+                                <button class="btn btn-link p-0 ms-2" type="submit">@(p.IsPublished ? "Hide" : "Publish")</button>
+                            </form>
+                            <form class="d-inline" method="post" asp-action="Delete" asp-route-id="@p.SitePageId"
+                                  onsubmit="return confirm('Delete @p.Title? This cannot be undone.');">
+                                <button class="btn btn-link p-0 ms-2 text-danger" type="submit">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="nx-muted text-center py-4">No pages yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

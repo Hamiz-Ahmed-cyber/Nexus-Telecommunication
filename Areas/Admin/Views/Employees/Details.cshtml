@@ -1,0 +1,76 @@
+@model AdmEmployeeDetailsVm
+@{
+    var r = Model.Row;
+}
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Index"><i class="bi bi-arrow-left"></i> All employees</a>
+    <a class="nx-btn" asp-action="Edit" asp-route-id="@r.EmployeeId"><i class="bi bi-pencil"></i> Edit</a>
+}
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Profile</h2></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Name</dt><dd>@r.FullName</dd>
+                <dt>Username</dt><dd>@r.Username</dd>
+                <dt>Email</dt><dd>@r.Email</dd>
+                <dt>Role</dt><dd><span class="nx-badge nx-badge--brand">@r.Role</span></dd>
+                <dt>Designation</dt><dd>@(r.Designation ?? "-")</dd>
+                <dt>Outlet</dt><dd>@(r.Outlet ?? "-")</dd>
+                <dt>Phone</dt><dd>@(r.Phone ?? "-")</dd>
+                <dt>Status</dt><dd><span class="nx-badge nx-badge--@(r.IsActive ? "ok" : "bad")">@(r.IsActive ? "Active" : "Suspended")</span></dd>
+            </dl>
+        </div>
+    </section>
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Work done</h2></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Orders placed</dt><dd>@Model.OrdersPlaced</dd>
+                <dt>Feasibility checks</dt><dd>@Model.ChecksDone</dd>
+                <dt>Payments received</dt><dd>@Model.PaymentsReceived (@AdminUi.Money(Model.AmountReceived))</dd>
+            </dl>
+            <div class="ad-actions">
+                @if (r.IsActive)
+                {
+                    <form method="post" asp-action="SetStatus" asp-route-id="@r.EmployeeId"
+                          onsubmit="return confirm('Suspend @r.FullName? They will not be able to sign in.');">
+                        <input type="hidden" name="activate" value="false" />
+                        <button class="nx-btn nx-btn--danger" type="submit"><i class="bi bi-slash-circle"></i> Suspend</button>
+                    </form>
+                }
+                else
+                {
+                    <form method="post" asp-action="SetStatus" asp-route-id="@r.EmployeeId">
+                        <input type="hidden" name="activate" value="true" />
+                        <button class="nx-btn" type="submit"><i class="bi bi-check-circle"></i> Activate</button>
+                    </form>
+                }
+            </div>
+            <p class="nx-hint">Employees are suspended, never deleted, because their orders, checks and payments must stay traceable.</p>
+        </div>
+    </section>
+</div>
+<section class="nx-panel">
+    <div class="nx-panel__head"><h2>Admin activity</h2></div>
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>By</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model.Activity)
+                {
+                    <tr>
+                        <td>@AdminUi.When(a.CreatedAt)</td>
+                        <td>@a.Username</td>
+                        <td><code>@a.Action</code></td>
+                        <td>@a.Details</td>
+                    </tr>
+                }
+                @if (Model.Activity.Count == 0)
+                {
+                    <tr><td colspan="4" class="nx-muted text-center py-3">Nothing recorded yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

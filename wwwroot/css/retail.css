@@ -1,0 +1,6 @@
+/* Retail counter overlay. Loaded after customer.css and admin.css. */
+.rt-body .nx-sidebar { background: #0f3d34; }
+.rt-body .ad-tag { background: #f2a33a; }
+.rt-pay { font-family: var(--nx-font-head); font-size: 1.4rem; }
+.rt-inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.rt-inline .form-select, .rt-inline .form-control { flex: 1 1 140px; width: auto; }

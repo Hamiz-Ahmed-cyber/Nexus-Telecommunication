@@ -1,0 +1,36 @@
+@model OutstandingVm
+@section PageActions {
+    <button class="nx-btn" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+}
+
+<p class="nx-muted">Prepared @Model.PrintedAt.ToString("dd MMM yyyy, HH:mm") (local time).</p>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Invoice</th><th>Account</th><th>Customer</th><th>Month</th><th>Due</th><th>Status</th><th class="text-end">Balance</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Rows)
+                {
+                    <tr>
+                        <td><a class="nx-id" asp-controller="Invoices" asp-action="Details" asp-route-id="@i.InvoiceId">#@i.InvoiceId</a></td>
+                        <td><span class="nx-id">@i.AccountId</span></td>
+                        <td>@i.CustomerName</td>
+                        <td>@AccUi.Month(i.BillingMonth)</td>
+                        <td>@AccUi.Day(i.DueDate)</td>
+                        <td><partial name="_InvoiceBadge" model="i.Status" /></td>
+                        <td class="text-end ac-money">@AccUi.Money(i.Balance)</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">Every bill is paid.</td></tr>
+                }
+            </tbody>
+            @if (Model.Rows.Count > 0)
+            {
+                <tfoot><tr class="ac-total"><td colspan="6">Total owed (@Model.Rows.Count bills)</td><td class="text-end ac-money">@AccUi.Money(Model.Total)</td></tr></tfoot>
+            }
+        </table>
+    </div>
+</section>

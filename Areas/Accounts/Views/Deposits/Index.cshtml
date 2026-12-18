@@ -1,0 +1,76 @@
+@model DepositListVm
+@{
+    var tabs = new[] { ("due", "Still due"), ("paid", "Paid in full"), ("all", "All orders") };
+}
+
+<nav class="ac-tabs" aria-label="Deposit view">
+    @foreach (var (key, label) in tabs)
+    {
+        <a class="ac-tab @(Model.View == key ? "is-active" : "")" asp-action="Index" asp-route-view="@key">
+            @label
+            @if (key == "due")
+            {
+                <span>@Model.DueCount</span>
+            }
+        </a>
+    }
+</nav>
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="hidden" name="view" value="@Model.View" />
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Order ID, customer or phone" aria-label="Search" />
+    <button class="nx-btn" type="submit">Search</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index" asp-route-view="@Model.View">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Service</th><th class="text-end">Payable</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th>Collect</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model.Rows)
+                {
+                    <tr>
+                        <td>
+                            <span class="nx-id">@d.OrderId</span><br />
+                            <small class="nx-muted">@AdminUi.Day(d.OrderDate)</small>
+                        </td>
+                        <td>@d.CustomerName<br /><small class="nx-muted">@d.Phone</small></td>
+                        <td>@d.TypeName x @d.Connections</td>
+                        <td class="text-end ac-money">@AccUi.Money(d.Payable)</td>
+                        <td class="text-end ac-money">@AccUi.Money(d.Paid)</td>
+                        <td class="text-end ac-money"><strong>@AccUi.Money(d.Balance)</strong></td>
+                        <td>
+                            @if (d.Balance > 0 && d.Status != OrderStatus.Cancelled)
+                            {
+                                <form method="post" asp-action="Collect" class="ac-inline">
+                                    <input type="hidden" name="orderId" value="@d.OrderId" />
+                                    <input type="hidden" name="returnTo" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                    <input type="number" name="amount" step="0.01" min="0.01" max="@d.Balance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                           class="form-control form-control-sm" placeholder="@d.Balance.ToString("0.00")" aria-label="Amount" style="max-width:110px" />
+                                    <select name="method" class="form-select form-select-sm" aria-label="Method" style="max-width:130px">
+                                        <option>Cash</option><option>Card</option><option>Bank transfer</option>
+                                    </select>
+                                    <button class="nx-btn" type="submit">Collect</button>
+                                </form>
+                            }
+                            else if (d.Status == OrderStatus.Cancelled)
+                            {
+                                <span class="nx-badge nx-badge--bad">Cancelled</span>
+                            }
+                            else
+                            {
+                                <span class="nx-badge nx-badge--ok">Paid</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="7" class="nx-muted text-center py-4">Nothing here.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

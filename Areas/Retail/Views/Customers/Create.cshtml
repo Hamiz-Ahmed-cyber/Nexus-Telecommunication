@@ -1,0 +1,11 @@
+@model CustomerFormVm
+<section class="nx-panel ad-form">
+    <div class="nx-panel__body">
+        <form method="post" asp-action="Create" autocomplete="off">
+            <partial name="_Form" model="Model" />
+            <button class="nx-btn" type="submit">Register customer</button>
+            <button class="nx-btn nx-btn--ghost" type="submit" name="PlaceOrderNext" value="true">Register and place order</button>
+            <a class="nx-btn nx-btn--ghost" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</section>

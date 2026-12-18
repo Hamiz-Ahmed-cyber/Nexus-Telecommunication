@@ -1,0 +1,15 @@
+@* Optional. Put <partial name="_InfoLinks" /> in your public footer to list every published page. *@
+@inject Nexus.Data.NexusDbContext Db
+@{
+    var pages = Db.SitePages.Where(p => p.IsPublished).OrderBy(p => p.Title)
+        .Select(p => new { p.Slug, p.Title }).ToList();
+}
+@if (pages.Count > 0)
+{
+    <ul class="list-unstyled d-flex flex-wrap gap-3 mb-0">
+        @foreach (var p in pages)
+        {
+            <li><a href="~/info/@p.Slug">@p.Title</a></li>
+        }
+    </ul>
+}

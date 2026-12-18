@@ -1,0 +1,42 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model CheckListVm
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Order ID or customer" aria-label="Search" />
+    <select name="verdict" class="form-select" aria-label="Verdict">
+        <option value="">Any verdict</option>
+        <option value="feasible" selected="@(Model.Verdict == "feasible")">Feasible</option>
+        <option value="notfeasible" selected="@(Model.Verdict == "notfeasible")">Not feasible</option>
+    </select>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>Order</th><th>Customer</th><th>Technician</th><th class="text-end">Distance</th><th>Server free</th><th>Verdict</th><th>Remarks</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Rows)
+                {
+                    <tr>
+                        <td>@AdminUi.When(c.CheckedAt)</td>
+                        <td><a class="nx-id" asp-controller="Orders" asp-action="Details" asp-route-id="@c.OrderId">@c.OrderId</a></td>
+                        <td>@c.CustomerName</td>
+                        <td>@c.Technician</td>
+                        <td class="text-end">@c.DistanceKm.ToString("0.##") km</td>
+                        <td>@(c.ServerAvailable ? "Yes" : "No")</td>
+                        <td><span class="nx-badge nx-badge--@(c.IsFeasible ? "ok" : "bad")">@(c.IsFeasible ? "Feasible" : "Not feasible")</span></td>
+                        <td>@c.Remarks</td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="8" class="nx-muted text-center py-4">No checks recorded yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="~/Areas/Admin/Views/Shared/_Pager.cshtml" model="Model.Pager" />

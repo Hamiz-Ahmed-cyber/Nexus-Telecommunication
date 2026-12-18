@@ -1,0 +1,144 @@
+@model ProfileVm
+@{
+    ViewData["Title"] = "Customer Profile";
+    ViewData["Subtitle"] = "Review and update your contact info, billing address, and account settings.";
+}
+
+@if (TempData["ProfileSuccess"] != null)
+{
+    <div class="nx-note nx-note--ok mb-4" role="status">
+        <i class="bi bi-check-circle-fill me-1"></i> @TempData["ProfileSuccess"]
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Left: Account Summary Card -->
+    <div class="col-lg-4">
+        <section class="nx-panel mb-4">
+            <div class="nx-panel__body text-center py-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white fw-bold display-6 mb-3" style="width: 80px; height: 80px; background-color: var(--nx-green) !important;">
+                    @(Model.FullName.Length > 0 ? Model.FullName[..1].ToUpper() : "C")
+                </div>
+                <h2 class="h4 fw-bold mb-1">@Model.FullName</h2>
+                <div class="nx-id nx-muted mb-2">@@@Model.Username</div>
+                <span class="badge @(Model.CustomerType == "Corporate" ? "bg-warning text-dark" : "bg-light text-dark border") px-3 py-1 rounded-pill">
+                    @Model.CustomerType Account
+                </span>
+
+                <hr class="my-4" />
+
+                <div class="text-start nx-stack" style="gap: 12px;">
+                    <div class="d-flex justify-content-between">
+                        <span class="nx-muted">Customer ID:</span>
+                        <span class="nx-id fw-bold">#@Model.CustomerId</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="nx-muted">Member Since:</span>
+                        <span>@Model.MemberSince.ToString("MMM yyyy")</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="nx-muted">Total Orders Placed:</span>
+                        <span class="fw-bold">@Model.TotalOrdersCount</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="nx-muted">Active Connections:</span>
+                        <span class="fw-bold text-success">@Model.ActiveConnectionsCount</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="nx-panel">
+            <div class="nx-panel__body small nx-muted">
+                <h4 class="h6 fw-bold text-dark mb-2"><i class="bi bi-shield-lock me-1"></i>Security & Contact Updates</h4>
+                <p class="mb-0">Changes made to your phone number and address take effect immediately for future bill dispatches and technician visit schedules.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Right: Edit Profile Form -->
+    <div class="col-lg-8">
+        <section class="nx-panel">
+            <div class="nx-panel__head">
+                <h2>Account & Contact Settings</h2>
+            </div>
+            <div class="nx-panel__body">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="nx-note nx-note--bad mb-3" role="alert">
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form method="post" asp-area="Customer" asp-controller="Profile" asp-action="Index">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CustomerId" />
+                    <input type="hidden" asp-for="Username" />
+                    <input type="hidden" asp-for="MemberSince" />
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="FullName">Full Name</label>
+                            <input class="form-control" asp-for="FullName" required style="min-height:44px;" />
+                            <span class="text-danger small" asp-validation-for="FullName"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="Email">Email Address</label>
+                            <input class="form-control" asp-for="Email" type="email" required style="min-height:44px;" />
+                            <span class="text-danger small" asp-validation-for="Email"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="Phone">Phone Number</label>
+                            <input class="form-control" asp-for="Phone" required style="min-height:44px;" />
+                            <span class="text-danger small" asp-validation-for="Phone"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="CityId">City / Region</label>
+                            <select class="form-select" asp-for="CityId" asp-items="Model.Cities" required style="min-height:44px;"></select>
+                            <span class="text-danger small" asp-validation-for="CityId"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" asp-for="CustomerType">Account Category</label>
+                            <select class="form-select" asp-for="CustomerType" id="customerTypeSelect" style="min-height:44px;">
+                                <option value="Individual">Individual (Residential)</option>
+                                <option value="Corporate">Corporate (Enterprise)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="companyGroup" style="display: @(Model.CustomerType == "Corporate" ? "block" : "none");">
+                            <label class="form-label" asp-for="CompanyName">Company Name</label>
+                            <input class="form-control" asp-for="CompanyName" style="min-height:44px;" />
+                            <span class="text-danger small" asp-validation-for="CompanyName"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="Address">Primary Address</label>
+                            <input class="form-control" asp-for="Address" required style="min-height:44px;" />
+                            <span class="text-danger small" asp-validation-for="Address"></span>
+                            <div class="nx-hint">Used for primary billing and technician service mapping.</div>
+                        </div>
+                    </div>
+
+                    <button class="nx-btn" type="submit">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('customerTypeSelect').addEventListener('change', function() {
+            var group = document.getElementById('companyGroup');
+            if (this.value === 'Corporate') {
+                group.style.display = 'block';
+            } else {
+                group.style.display = 'none';
+            }
+        });
+    </script>
+}

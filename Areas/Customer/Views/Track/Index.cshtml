@@ -1,0 +1,137 @@
+@model CustomerTrackVm
+@{
+    ViewData["Title"] = "Track Connection Order";
+    ViewData["Subtitle"] = "Follow the line feasibility check, technician dispatch, and activation of your orders.";
+}
+
+<div class="nx-stack">
+    <!-- Lookup Input -->
+    <section class="nx-panel">
+        <div class="nx-panel__body">
+            <form class="nx-track" method="get" asp-area="Customer" asp-controller="Track" asp-action="Index">
+                <label class="visually-hidden" for="id">Order ID</label>
+                <input id="id" class="form-control" type="text" name="id" value="@Model.Query" maxlength="16" autocomplete="off" placeholder="Enter Order ID (e.g. B0000000001)" />
+                <button class="nx-btn" type="submit">Track</button>
+            </form>
+
+            @if (Model.MyOrders != null && Model.MyOrders.Count > 0)
+            {
+                <div class="mt-3 pt-2 border-top">
+                    <span class="nx-muted small me-2">Your recent orders:</span>
+                    <div class="d-inline-flex flex-wrap gap-2 mt-1">
+                        @foreach (var o in Model.MyOrders.Take(5))
+                        {
+                            <a class="badge bg-light text-dark border text-decoration-none px-2 py-1 @(Model.Query == o.OrderId ? "border-success fw-bold text-success" : "")"
+                               asp-area="Customer" asp-controller="Track" asp-action="Index" asp-route-id="@o.OrderId">
+                                <i class="bi bi-receipt me-1"></i>@o.OrderId (@o.ConnectionType)
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Tracking Results Section -->
+    @if (Model.HasQuery)
+    {
+        if (Model.Found)
+        {
+            <section class="nx-panel">
+                <div class="nx-panel__head">
+                    <div>
+                        <h2>Tracking Order <span class="nx-id nx-muted">@Model.OrderId</span></h2>
+                        <span class="nx-muted small">Placed on @Model.OrderDate.ShortDate()</span>
+                    </div>
+                    <partial name="_StatusBadge" model="Model.Status" />
+                </div>
+                <div class="nx-panel__body">
+                    <!-- Visual Progress Path -->
+                    <div class="mb-4">
+                        <partial name="_OrderPath" model="Model.Status" />
+                    </div>
+
+                    <!-- Status Description / Guidance -->
+                    <div class="nx-note nx-note--info mb-4" role="status">
+                        @switch (Model.Status)
+                        {
+                            case OrderStatus.Pending:
+                                <span><strong>Order Received:</strong> Your connection order has been logged into the queue. A technician will be assigned for signal feasibility inspection shortly.</span>
+                                break;
+                            case OrderStatus.UnderFeasibility:
+                                <span><strong>Feasibility Underway:</strong> A field engineer is currently verifying copper/optical line distance and terminal box port availability at your address.</span>
+                                break;
+                            case OrderStatus.Feasible:
+                                <span><strong>Feasibility Approved:</strong> Great news! Your location has direct terminal line coverage. Your refundable security deposit is ready to be collected and hardware provisioning will begin.</span>
+                                break;
+                            case OrderStatus.Provisioning:
+                                <span><strong>Installation In Progress:</strong> Technicians are configuring your connection hardware and deploying physical drops to your address.</span>
+                                break;
+                            case OrderStatus.Completed:
+                                <span><strong>Line Connected & Active:</strong> Your connection is live! Your dedicated 16-character Account ID has been generated and service is operational.</span>
+                                break;
+                            case OrderStatus.NotFeasible:
+                                <span><strong>Line Feasibility Unsuccessful:</strong> The technician could not establish terminal line coverage within viable signal distance. Please visit your nearest Nexus outlet for alternatives.</span>
+                                break;
+                            case OrderStatus.Cancelled:
+                                <span><strong>Order Cancelled:</strong> This connection order was cancelled. You may place a new order anytime from the catalog.</span>
+                                break;
+                        }
+                    </div>
+
+                    <!-- Order Specifications -->
+                    <h3 class="h5 fw-bold mb-3">Order Details</h3>
+                    <div class="nx-scroll">
+                        <table class="nx-table">
+                            <tbody>
+                                <tr>
+                                    <th class="w-25">Service Category</th>
+                                    <td><strong>@Model.ServiceType</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Selected Plan</th>
+                                    <td>@Model.PlanName ($@Model.BaseRate.ToString("N2") / @Model.BillingMode)</td>
+                                </tr>
+                                <tr>
+                                    <th>Installation Address</th>
+                                    <td>@Model.InstallationAddress</td>
+                                </tr>
+                                <tr>
+                                    <th>Lines Requested</th>
+                                    <td>@Model.NumberOfConnections connection line(s)</td>
+                                </tr>
+                                <tr>
+                                    <th>Deposit Payable</th>
+                                    <td><strong class="text-success">@Model.DepositPayable.Money()</strong> (100% refundable)</td>
+                                </tr>
+                                @if (!string.IsNullOrWhiteSpace(Model.FeasibilityRemarks))
+                                {
+                                    <tr>
+                                        <th>Technician Inspection</th>
+                                        <td>
+                                            <em>@Model.FeasibilityRemarks</em>
+                                            @if (Model.FeasibilityCheckedAt.HasValue)
+                                            {
+                                                <small class="nx-muted d-block mt-1">Checked on @Model.FeasibilityCheckedAt.Value.ShortDate()</small>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="nx-panel">
+                <div class="nx-panel__body">
+                    <div class="nx-note nx-note--bad mb-0">
+                        @Model.ErrorMessage
+                    </div>
+                </div>
+            </section>
+        }
+    }
+</div>

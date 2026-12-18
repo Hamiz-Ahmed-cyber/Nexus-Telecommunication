@@ -1,0 +1,84 @@
+@model InvoiceDetailsVm
+@section PageActions {
+    <a class="nx-btn nx-btn--ghost" asp-action="Print" asp-route-id="@Model.InvoiceId" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Print bill</a>
+    <a class="nx-btn nx-btn--ghost" asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId"><i class="bi bi-person"></i> Customer</a>
+}
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>The bill</h2><partial name="_InvoiceBadge" model="Model.Status" /></div>
+        <div class="nx-panel__body">
+            <dl class="ad-dl">
+                <dt>Account ID</dt><dd class="nx-id">@Model.AccountId</dd>
+                <dt>Customer</dt><dd>@Model.CustomerName (@Model.Phone)</dd>
+                <dt>Plan</dt><dd>@Model.PlanName</dd>
+                <dt>Billing month</dt><dd>@AccUi.Month(Model.BillingMonth)</dd>
+                <dt>Due date</dt><dd>@AccUi.Day(Model.DueDate)</dd>
+                <dt>Generated</dt><dd>@AdminUi.When(Model.GeneratedAt)</dd>
+            </dl>
+            <table class="nx-table">
+                <tbody>
+                    <tr><td>Plan charge</td><td class="text-end ac-money">@AccUi.Money(Model.PlanCharge)</td></tr>
+                    <tr><td>Usage charge</td><td class="text-end ac-money">@AccUi.Money(Model.UsageCharge)</td></tr>
+                    <tr><td>Equipment charge</td><td class="text-end ac-money">@AccUi.Money(Model.EquipmentCharge)</td></tr>
+                    <tr><td>Subtotal</td><td class="text-end ac-money">@AccUi.Money(Model.Subtotal)</td></tr>
+                    <tr><td>Tax (@Model.TaxRate.ToString("0.##")%)</td><td class="text-end ac-money">@AccUi.Money(Model.TaxAmount)</td></tr>
+                    <tr class="ac-total"><td>Total</td><td class="text-end ac-money">@AccUi.Money(Model.Total)</td></tr>
+                    <tr><td>Paid so far</td><td class="text-end ac-money">@AccUi.Money(Model.Paid)</td></tr>
+                    <tr><td><strong>Balance due</strong></td><td class="text-end ac-money"><strong>@AccUi.Money(Model.Balance)</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div>
+        @if (Model.Balance > 0)
+        {
+            <section class="nx-panel mb-3">
+                <div class="nx-panel__head"><h2>Take a payment</h2></div>
+                <div class="nx-panel__body">
+                    <form method="post" asp-action="Pay" asp-route-id="@Model.InvoiceId" autocomplete="off">
+                        <div class="mb-3">
+                            <label class="form-label" for="amount">Amount (leave empty to pay the full balance)</label>
+                            <input id="amount" name="amount" type="number" step="0.01" min="0.01"
+                                   max="@Model.Balance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                   class="form-control" placeholder="@Model.Balance.ToString("0.00")" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="method">Method</label>
+                            <select id="method" name="method" class="form-select">
+                                <option>Cash</option><option>Card</option><option>Bank transfer</option>
+                            </select>
+                        </div>
+                        <button class="nx-btn" type="submit">Record payment</button>
+                    </form>
+                </div>
+            </section>
+        }
+
+        <section class="nx-panel">
+            <div class="nx-panel__head"><h2>Payments on this bill</h2></div>
+            <div class="nx-scroll">
+                <table class="nx-table">
+                    <thead><tr><th>When</th><th>Method</th><th>By</th><th class="text-end">Amount</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Payments)
+                        {
+                            <tr>
+                                <td>@AdminUi.When(p.PaidAt)</td>
+                                <td>@p.Method</td>
+                                <td>@p.ReceivedBy</td>
+                                <td class="text-end ac-money">@AccUi.Money(p.Amount)</td>
+                                <td class="text-end"><a asp-controller="Payments" asp-action="Receipt" asp-route-id="@p.PaymentId">Receipt</a></td>
+                            </tr>
+                        }
+                        @if (Model.Payments.Count == 0)
+                        {
+                            <tr><td colspan="5" class="nx-muted text-center py-4">Nothing paid yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>

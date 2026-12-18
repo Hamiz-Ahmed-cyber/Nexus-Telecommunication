@@ -1,0 +1,29 @@
+@* The order path: where an order is between "received" and "connected".
+   Usage: <partial name="_OrderPath" model="order.Status" /> *@
+@model OrderStatus
+@{
+    string[] steps = { "Received", "Under review", "Approved", "Installing", "Connected" };
+    OrderStatus[] order = { OrderStatus.Pending, OrderStatus.UnderFeasibility, OrderStatus.Feasible, OrderStatus.Provisioning, OrderStatus.Completed };
+    var idx = Array.IndexOf(order, Model);
+    var finished = Model == OrderStatus.Completed;
+}
+@if (Model == OrderStatus.NotFeasible)
+{
+    <div class="nx-note nx-note--bad" role="status">
+        We can't connect this address yet. A technician found the line is out of range or no server capacity is free. Visit your outlet to choose another address or plan.
+    </div>
+}
+else if (Model == OrderStatus.Cancelled)
+{
+    <div class="nx-note nx-note--bad" role="status">This order was cancelled. Place a new order whenever you're ready.</div>
+}
+else
+{
+    <ol class="nx-path" aria-label="Order progress">
+        @for (var i = 0; i < steps.Length; i++)
+        {
+            var css = i < idx || (finished && i == idx) ? "is-done" : i == idx ? "is-current" : "";
+            <li class="nx-path__step @css" aria-current="@(i == idx && !finished ? "step" : null)">@steps[i]</li>
+        }
+    </ol>
+}

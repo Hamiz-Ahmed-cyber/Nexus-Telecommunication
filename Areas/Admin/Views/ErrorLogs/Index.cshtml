@@ -1,0 +1,71 @@
+@model AdmErrorListVm
+<partial name="_SettingsTabs" />
+
+<form class="ad-filters" method="get" asp-action="Index">
+    <input type="search" name="q" value="@Model.Q" class="form-control" placeholder="Search message, page or error type" aria-label="Search" />
+    <select name="status" class="form-select" aria-label="Status">
+        <option value="open" selected="@(Model.Status == "open")">Open</option>
+        <option value="resolved" selected="@(Model.Status == "resolved")">Resolved</option>
+        <option value="all" selected="@(Model.Status == "all")">All</option>
+    </select>
+    <button class="nx-btn" type="submit">Filter</button>
+    <a class="nx-btn nx-btn--ghost" asp-action="Index">Reset</a>
+</form>
+
+<div class="ad-actions mb-3">
+    @if (Model.OpenCount > 0)
+    {
+        <form method="post" asp-action="ResolveAll" onsubmit="return confirm('Mark all @Model.OpenCount open errors as resolved?');">
+            <button class="nx-btn nx-btn--ghost" type="submit"><i class="bi bi-check2-all"></i> Mark all resolved (@Model.OpenCount)</button>
+        </form>
+    }
+    @if (Model.ResolvedOldCount > 0)
+    {
+        <form method="post" asp-action="Purge" onsubmit="return confirm('Permanently delete @Model.ResolvedOldCount resolved entries older than 30 days?');">
+            <button class="nx-btn nx-btn--ghost" type="submit"><i class="bi bi-trash"></i> Delete @Model.ResolvedOldCount old resolved</button>
+        </form>
+    }
+    <form method="post" asp-action="SimulateError" onsubmit="return confirm('This raises a test error on purpose and shows the error page. Continue?');">
+        <button class="nx-btn nx-btn--ghost" type="submit"><i class="bi bi-lightning"></i> Raise a test error</button>
+    </form>
+</div>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>When (UTC)</th><th>Page</th><th>Error</th><th>User</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var e in Model.Rows)
+                {
+                    <tr>
+                        <td class="text-nowrap">@AdminUi.When(e.OccurredAt)</td>
+                        <td><span class="nx-muted">@e.HttpMethod</span> <code>@e.Path</code></td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@e.ErrorLogId"><strong>@e.ExceptionType.Split('.').Last()</strong></a>
+                            <div class="nx-muted small">@(e.Message.Length > 110 ? e.Message[..110] + "..." : e.Message)</div>
+                        </td>
+                        <td>@e.Username</td>
+                        <td><span class="nx-badge nx-badge--@(e.IsResolved ? "ok" : "bad")">@(e.IsResolved ? "Resolved" : "Open")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@e.ErrorLogId">Details</a>
+                            @if (!e.IsResolved)
+                            {
+                                <form class="d-inline" method="post" asp-action="SetResolved" asp-route-id="@e.ErrorLogId">
+                                    <input type="hidden" name="resolved" value="true" />
+                                    <input type="hidden" name="returnTo" value="list" />
+                                    <button class="btn btn-link p-0 ms-2" type="submit">Resolve</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Rows.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-4">Nothing here. No errors match these filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<partial name="_Pager" model="Model.Pager" />
+<p class="nx-hint">Resolved entries older than 30 days can be deleted. Open errors are never deleted automatically.</p>

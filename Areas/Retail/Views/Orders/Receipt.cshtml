@@ -1,0 +1,63 @@
+@model RetailOrderDetailsVm
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Receipt @Model.OrderId</title>
+    <style>
+        body { font-family: "Segoe UI", Arial, sans-serif; color: #12202b; margin: 0; background: #f2f4f1; }
+        .sheet { max-width: 420px; margin: 24px auto; background: #fff; padding: 24px; border: 1px solid #d8ddd9; border-radius: 10px; }
+        h1 { font-size: 1.25rem; margin: 0 0 2px; color: #0f5c4d; }
+        .sub { color: #5b6b76; font-size: .85rem; margin-bottom: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        td { padding: 5px 0; vertical-align: top; }
+        td:last-child { text-align: right; }
+        .mono { font-family: Consolas, monospace; }
+        .total td { border-top: 2px solid #12202b; font-weight: 700; padding-top: 8px; }
+        hr { border: 0; border-top: 1px dashed #b8c0bb; margin: 14px 0; }
+        .foot { text-align: center; color: #5b6b76; font-size: .8rem; margin-top: 14px; }
+        .actions { text-align: center; margin-bottom: 16px; }
+        button { padding: 8px 18px; border: 0; border-radius: 8px; background: #0f5c4d; color: #fff; font-weight: 600; cursor: pointer; }
+        @@media print { body { background: #fff; } .sheet { border: 0; margin: 0 auto; } .actions { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="actions"><button type="button" onclick="window.print()">Print</button></div>
+        <h1>Nexus Communication</h1>
+        <div class="sub">@(Model.OutletName ?? "Online order")@(Model.OutletAddress is null ? "" : ", " + Model.OutletAddress)</div>
+
+        <table>
+            <tr><td>Order ID</td><td class="mono">@Model.OrderId</td></tr>
+            <tr><td>Date (UTC)</td><td>@AdminUi.When(Model.OrderDate)</td></tr>
+            <tr><td>Customer</td><td>@Model.CustomerName</td></tr>
+            <tr><td>Service</td><td>@Model.TypeName</td></tr>
+            <tr><td>Plan</td><td>@Model.PlanName</td></tr>
+            <tr><td>Connections</td><td>@Model.Connections</td></tr>
+        </table>
+        <hr />
+        <table>
+            <tr><td>Security deposit</td><td>@AdminUi.Money(Model.SecurityDeposit)</td></tr>
+            <tr><td>Discount (@Model.DiscountPercent.ToString("0.##")%)</td><td>-@AdminUi.Money(Model.SecurityDeposit - Model.DepositPayable)</td></tr>
+            <tr class="total"><td>Deposit payable</td><td>@AdminUi.Money(Model.DepositPayable)</td></tr>
+            <tr><td>Received</td><td>@AdminUi.Money(Model.Paid)</td></tr>
+            <tr><td>Balance due</td><td>@AdminUi.Money(Model.Balance)</td></tr>
+        </table>
+        @if (Model.Payments.Count > 0)
+        {
+            <hr />
+            <table>
+                @foreach (var p in Model.Payments)
+                {
+                    <tr><td>@AdminUi.When(p.When) by @p.Method</td><td>@AdminUi.Money(p.Amount)</td></tr>
+                }
+            </table>
+        }
+        <div class="foot">Status: @AdminUi.Label(Model.Status)<br />Keep this slip. Quote the Order ID to track your connection.</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+@model GenerateVm
+
+<div class="ad-grid">
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Bill a month</h2></div>
+        <div class="nx-panel__body">
+            <form method="get" asp-action="Generate" class="ac-inline mb-3">
+                <input type="month" name="month" value="@Model.Month" max="@Model.MaxMonth" class="form-control" aria-label="Month" />
+                <button class="nx-btn nx-btn--ghost" type="submit">Check</button>
+            </form>
+
+            <p>
+                <strong>@Model.EligibleNow</strong> active connection(s) have no invoice for this month.
+            </p>
+            <ul class="nx-muted small">
+                <li>Hourly (Dial-Up / Broadband) connections need their hours entered first, otherwise they are skipped. <a asp-controller="Usage" asp-action="Index" asp-route-month="@Model.Month">Enter usage</a>.</li>
+                <li>Unlimited quarterly plans are billed in January, April, July and October.</li>
+                <li>Tax is 12.24% of the subtotal. The due date is the 15th of the next month.</li>
+                <li>A month can be generated again safely: connections that already have an invoice are never billed twice.</li>
+            </ul>
+
+            <form method="post" asp-action="Generate">
+                <input type="hidden" name="month" value="@Model.Month" />
+                <button class="nx-btn" type="submit" disabled="@(Model.EligibleNow == 0)">
+                    <i class="bi bi-lightning-charge"></i> Generate invoices for @Model.Month
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <section class="nx-panel">
+        <div class="nx-panel__head"><h2>Recent billing runs</h2></div>
+        <div class="nx-scroll">
+            <table class="nx-table">
+                <thead><tr><th>Month</th><th class="text-end">Invoices</th><th class="text-end">Total billed</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Runs)
+                    {
+                        <tr>
+                            <td>@AccUi.Month(r.Month)</td>
+                            <td class="text-end">@r.Invoices</td>
+                            <td class="text-end ac-money">@AccUi.Money(r.Total)</td>
+                            <td class="text-end"><a asp-action="Index" asp-route-month="@r.Month.ToString("yyyy-MM")">Open</a></td>
+                        </tr>
+                    }
+                    @if (Model.Runs.Count == 0)
+                    {
+                        <tr><td colspan="4" class="nx-muted text-center py-4">No invoices have been generated yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

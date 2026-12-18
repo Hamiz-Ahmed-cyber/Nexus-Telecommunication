@@ -1,0 +1,29 @@
+@model List<StockRow>
+
+<section class="nx-panel">
+    <div class="nx-scroll">
+        <table class="nx-table">
+            <thead><tr><th>Type</th><th>Model</th><th>Vendor</th><th class="text-end">In stock</th><th class="text-end">Unit price</th><th class="text-end">Monthly charge</th></tr></thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td><span class="nx-badge nx-badge--neutral">@e.Type</span></td>
+                        <td>@e.Model</td>
+                        <td>@e.Vendor</td>
+                        <td class="text-end">
+                            @if (e.Low) { <span class="nx-badge nx-badge--bad">@e.Stock low</span> }
+                            else { <strong>@e.Stock</strong> }
+                        </td>
+                        <td class="text-end">@AdminUi.Money(e.UnitPrice)</td>
+                        <td class="text-end">@AdminUi.Money(e.MonthlyCharge)</td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="nx-muted text-center py-4">No equipment has been added yet. Admin adds equipment.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

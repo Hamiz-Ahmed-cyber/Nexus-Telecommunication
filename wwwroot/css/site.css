@@ -1,0 +1,1290 @@
+/* ==========================================================
+   Nexus Modern Storefront - Design System & UI/UX Tokens
+   ========================================================== */
+
+:root {
+    /* Brand Core Palette */
+    --nx-primary: #0f5c4d;
+    --nx-primary-hover: #0a4438;
+    --nx-primary-light: #e6f3f0;
+    --nx-primary-surface: #f0f7f5;
+    --nx-accent: #f2a33a;
+    --nx-accent-hover: #df9026;
+    --nx-accent-light: #fef5e7;
+    --nx-cyan: #06b6d4;
+    --nx-cyan-light: #ecfeff;
+    /* Neutral Canvas & Inks */
+    --nx-ink-900: #0f172a;
+    --nx-ink-700: #334155;
+    --nx-ink-500: #64748b;
+    --nx-ink-400: #94a3b8;
+    --nx-canvas: #f8fafc;
+    --nx-surface: #ffffff;
+    --nx-surface-glass: rgba(255, 255, 255, 0.82);
+    --nx-border: rgba(148, 163, 184, 0.2);
+    --nx-border-hover: rgba(15, 92, 77, 0.35);
+    /* Typography */
+    --nx-font-head: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --nx-font-body: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --nx-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+    /* Shadows */
+    --nx-shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --nx-shadow-sm: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+    --nx-shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    --nx-shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+    --nx-shadow-xl: 0 25px 50px -12px rgba(15, 23, 42, 0.18);
+    --nx-shadow-glow: 0 16px 36px -8px rgba(15, 92, 77, 0.22);
+    --nx-shadow-accent: 0 12px 28px -6px rgba(242, 163, 58, 0.35);
+    /* Radius */
+    --nx-radius-sm: 8px;
+    --nx-radius-md: 14px;
+    --nx-radius-lg: 20px;
+    --nx-radius-xl: 28px;
+}
+
+/* Base resets & typography */
+html {
+    font-size: 15px;
+    scroll-behavior: smooth;
+}
+
+@media (min-width: 992px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    font-family: var(--nx-font-body);
+    background-color: var(--nx-canvas);
+    color: var(--nx-ink-900);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .font-head {
+    font-family: var(--nx-font-head);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--nx-ink-900);
+}
+
+.font-mono {
+    font-family: var(--nx-font-mono);
+}
+
+/* ----------------------------------------------------
+   1. Attractive Glassmorphism Sticky Navbar
+   ---------------------------------------------------- */
+.nx-navbar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nx-glass-nav {
+    background: var(--nx-surface-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--nx-border);
+    padding: 12px 0;
+    transition: all 0.3s ease;
+}
+
+.nx-navbar-wrap.is-scrolled .nx-glass-nav {
+    padding: 8px 0;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Brand Logo */
+.nx-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--nx-font-head);
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--nx-ink-900) !important;
+    text-decoration: none;
+    letter-spacing: -0.03em;
+}
+
+.nx-brand-mark {
+    width: 28px;
+    height: 24px;
+    transition: transform 0.3s ease;
+}
+
+    .nx-brand-mark rect {
+        fill: var(--nx-accent);
+        transition: fill 0.3s ease;
+    }
+
+        .nx-brand-mark rect:nth-child(-n+2) {
+            fill: var(--nx-primary);
+        }
+
+.nx-nav-brand:hover .nx-brand-mark {
+    transform: scale(1.08);
+}
+
+/* Online Pulse indicator */
+.nx-pulse-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(15, 92, 77, 0.08);
+    border: 1px solid rgba(15, 92, 77, 0.15);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--nx-primary);
+    margin-left: 6px;
+}
+
+.nx-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: nxPulse 2s infinite;
+}
+
+@keyframes nxPulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+/* Nav links with animated underline / hover pill */
+.nx-nav-links .nav-link {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--nx-ink-700) !important;
+    padding: 8px 14px !important;
+    border-radius: var(--nx-radius-sm);
+    position: relative;
+    transition: all 0.22s ease;
+}
+
+    .nx-nav-links .nav-link:hover,
+    .nx-nav-links .nav-link.active {
+        color: var(--nx-primary) !important;
+        background: rgba(15, 92, 77, 0.06);
+    }
+
+/* Navbar Search Input */
+.nx-nav-search {
+    position: relative;
+    width: 220px;
+    margin-right: 8px; /* Dedicated breathing room before the cart */
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+}
+
+    .nx-nav-search:focus-within {
+        width: 270px;
+    }
+
+    .nx-nav-search input {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        height: 40px;
+        padding-left: 36px;
+        padding-right: 14px;
+        border-radius: 999px;
+        background: rgba(241, 245, 249, 0.9);
+        border: 1px solid var(--nx-border);
+        font-size: 0.85rem;
+        color: var(--nx-ink-900);
+        transition: all 0.25s ease;
+        display: block;
+    }
+
+        .nx-nav-search input:focus {
+            background: #ffffff;
+            border-color: var(--nx-primary);
+            box-shadow: 0 0 0 3px rgba(15, 92, 77, 0.15);
+            outline: none;
+        }
+
+    .nx-nav-search .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--nx-ink-500);
+        font-size: 0.85rem;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+/* Cart / Order Queue Badge */
+.nx-cart-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(15, 92, 77, 0.08);
+    color: var(--nx-primary);
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(15, 92, 77, 0.15);
+    flex-shrink: 0;
+}
+
+    .nx-cart-btn:hover {
+        background: var(--nx-primary);
+        color: #ffffff !important;
+        transform: translateY(-2px);
+        box-shadow: var(--nx-shadow-sm);
+    }
+
+.nx-cart-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--nx-accent);
+    color: var(--nx-ink-900);
+    font-size: 0.7rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    box-shadow: var(--nx-shadow-xs);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nx-cart-btn:hover .nx-cart-badge {
+    transform: scale(1.15);
+}
+
+/* Interactive Dropdowns */
+.dropdown-menu {
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-md);
+    box-shadow: var(--nx-shadow-lg);
+    padding: 8px;
+    animation: nxDropdownFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform-origin: top right;
+}
+
+@keyframes nxDropdownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.dropdown-item {
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-weight: 500;
+    color: var(--nx-ink-700);
+    transition: all 0.15s ease;
+}
+
+    .dropdown-item:hover {
+        background-color: var(--nx-primary-light);
+        color: var(--nx-primary);
+        padding-left: 17px;
+    }
+
+/* ----------------------------------------------------
+   2. Modern Hero & Background Mesh Tones
+   ---------------------------------------------------- */
+.nx-hero-section {
+    position: relative;
+    background: radial-gradient(circle at 10% 20%, #0d4d40 0%, #072a23 50%, #08151f 100%);
+    color: #ffffff;
+    border-radius: var(--nx-radius-xl);
+    padding: 64px 32px;
+    overflow: hidden;
+    box-shadow: var(--nx-shadow-xl);
+    margin-top: 16px;
+    margin-bottom: 48px;
+}
+
+.nx-hero-mesh {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 80% 20%, rgba(242, 163, 58, 0.18) 0%, transparent 35%), radial-gradient(circle at 30% 85%, rgba(6, 182, 212, 0.18) 0%, transparent 45%);
+    pointer-events: none;
+}
+
+.nx-hero-grid-pattern {
+    position: absolute;
+    inset: 0;
+    background-size: 40px 40px;
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+    pointer-events: none;
+}
+
+/* ----------------------------------------------------
+   3. Animated Product Cards & Interactive Catalog
+   ---------------------------------------------------- */
+.nx-plan-card {
+    background: #ffffff;
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-lg);
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+    position: relative;
+}
+
+    .nx-plan-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--nx-shadow-glow);
+        border-color: var(--nx-border-hover);
+    }
+
+    .nx-plan-card.is-popular {
+        border: 2px solid var(--nx-primary);
+    }
+
+.nx-plan-popular-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--nx-accent);
+    color: var(--nx-ink-900);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    box-shadow: var(--nx-shadow-xs);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.nx-plan-speed-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--nx-primary-surface);
+    color: var(--nx-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 92, 77, 0.15);
+}
+
+.nx-price-amount {
+    font-family: var(--nx-font-head);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--nx-ink-900);
+    line-height: 1;
+}
+
+.nx-price-currency {
+    font-size: 1.4rem;
+    vertical-align: top;
+    font-weight: 700;
+    margin-right: 2px;
+}
+
+.nx-price-unit {
+    font-size: 0.95rem;
+    color: var(--nx-ink-500);
+    font-weight: 500;
+}
+
+/* Feature checklist styling */
+.nx-feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .nx-feature-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.9rem;
+        color: var(--nx-ink-700);
+        margin-bottom: 12px;
+    }
+
+.nx-feature-icon {
+    color: var(--nx-primary);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* ----------------------------------------------------
+   4. Buttons & Micro-interactions
+   ---------------------------------------------------- */
+.nx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 11px 22px;
+    border-radius: var(--nx-radius-sm);
+    text-decoration: none;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+    .nx-btn::after {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(60deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+        transform: rotate(30deg) translateX(-100%);
+        transition: transform 0.6s ease;
+    }
+
+    .nx-btn:hover::after {
+        transform: rotate(30deg) translateX(100%);
+    }
+
+    .nx-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .nx-btn:active {
+        transform: translateY(0) scale(0.99);
+    }
+
+.nx-btn-primary {
+    background: var(--nx-primary);
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(15, 92, 77, 0.25);
+}
+
+    .nx-btn-primary:hover {
+        background: var(--nx-primary-hover);
+        box-shadow: 0 6px 20px rgba(15, 92, 77, 0.35);
+    }
+
+.nx-btn-accent {
+    background: var(--nx-accent);
+    color: var(--nx-ink-900) !important;
+    box-shadow: 0 4px 14px rgba(242, 163, 58, 0.3);
+}
+
+    .nx-btn-accent:hover {
+        background: var(--nx-accent-hover);
+        box-shadow: 0 6px 20px rgba(242, 163, 58, 0.45);
+    }
+
+.nx-btn-outline {
+    background: transparent;
+    color: var(--nx-primary) !important;
+    border-color: rgba(15, 92, 77, 0.3);
+}
+
+    .nx-btn-outline:hover {
+        background: var(--nx-primary-surface);
+        border-color: var(--nx-primary);
+    }
+
+.nx-btn-glass {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+    .nx-btn-glass:hover {
+        background: rgba(255, 255, 255, 0.24);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+
+/* ----------------------------------------------------
+   5. Filter Pills / Category Tabs
+   ---------------------------------------------------- */
+.nx-filter-bar {
+    display: inline-flex;
+    gap: 6px;
+    background: #ffffff;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--nx-border);
+    box-shadow: var(--nx-shadow-sm);
+}
+
+.nx-filter-pill {
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--nx-ink-700);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+    .nx-filter-pill:hover {
+        color: var(--nx-primary);
+        background: var(--nx-primary-surface);
+    }
+
+    .nx-filter-pill.is-active {
+        background: var(--nx-primary);
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(15, 92, 77, 0.25);
+    }
+
+/* ----------------------------------------------------
+   6. Fade-in Scroll Animations (Staggered)
+   ---------------------------------------------------- */
+.nx-fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+    .nx-fade-in.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+/* ----------------------------------------------------
+   7. Details Page Styling Tokens
+   ---------------------------------------------------- */
+.nx-details-hero {
+    background: linear-gradient(135deg, #0a4438 0%, #112722 50%, #0e1b24 100%);
+    color: #ffffff;
+    border-radius: var(--nx-radius-lg);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--nx-shadow-lg);
+    margin-bottom: 32px;
+}
+
+.nx-spec-box {
+    background: #ffffff;
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-md);
+    padding: 20px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .nx-spec-box:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--nx-shadow-sm);
+    }
+
+.nx-badge-soft-green {
+    background: var(--nx-primary-surface);
+    color: var(--nx-primary);
+    border: 1px solid rgba(15, 92, 77, 0.15);
+}
+
+.nx-badge-soft-amber {
+    background: var(--nx-accent-light);
+    color: #b45309;
+    border: 1px solid rgba(242, 163, 58, 0.25);
+}
+
+/* ----------------------------------------------------
+   8. Footer Styling
+   ---------------------------------------------------- */
+.nx-footer {
+    background: #0b1319;
+    color: #e2e8f0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 56px;
+    padding-bottom: 32px;
+    margin-top: 80px;
+}
+
+    .nx-footer h4,
+    .nx-footer h5 {
+        color: #ffffff !important;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    /* Force readable crisp slate color on all footer descriptions and paragraphs */
+    .nx-footer p,
+    .nx-footer .nx-footer-desc,
+    .nx-footer .text-muted {
+        color: #94a3b8 !important; /* Crisp, readable slate-gray on dark background */
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+.nx-footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .nx-footer-links li {
+        margin-bottom: 12px;
+    }
+
+    .nx-footer-links a {
+        color: #cbd5e1 !important;
+        text-decoration: none;
+        font-size: 0.925rem;
+        transition: color 0.2s ease, padding-left 0.2s ease;
+    }
+
+        .nx-footer-links a:hover {
+            color: var(--nx-accent) !important;
+            padding-left: 4px;
+        }
+
+.nx-footer-sub,
+.nx-footer-sub div,
+.nx-footer-sub span {
+    color: #94a3b8 !important;
+}
+
+    .nx-footer-sub a {
+        color: #cbd5e1 !important;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+        .nx-footer-sub a:hover {
+            color: #ffffff !important;
+        }
+
+.plan-flag {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%); /* sits half above the card's top edge */
+    background: #f2a33a;
+    color: #12202b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(18, 32, 43, 0.15);
+    white-space: nowrap;
+}
+
+.plan-card {
+    position: relative;
+    overflow: visible;
+}
+
+/* ==========================================================
+   RESPONSIVE OVERHAUL - Mobile-First Additions
+   Breakpoints: xs<576, sm≥576, md≥768, lg≥992, xl≥1200
+   ========================================================== */
+
+/* ── Touch-Friendly Minimum 44×44px Targets ── */
+.nx-btn,
+.btn,
+.nav-link,
+.dropdown-item,
+.form-control,
+.form-select,
+.nx-filter-pill {
+    min-height: 44px;
+}
+
+.nx-btn {
+    padding: 0.75rem 1.375rem;
+}
+
+.nav-link {
+    padding-top: 0.625rem !important;
+    padding-bottom: 0.625rem !important;
+}
+
+.dropdown-item {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem;
+}
+
+/* ── Filter Bar – scrollable on small screens ── */
+.nx-filter-bar-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+    .nx-filter-bar-wrap::-webkit-scrollbar {
+        display: none;
+    }
+
+.nx-filter-bar {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+/* ── Responsive Tables – horizontal scroll wrapper ── */
+.nx-table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--nx-radius-sm);
+}
+
+/* ── Hero Section – mobile adjustments ── */
+@media (max-width: 767.98px) {
+    .nx-hero-section {
+        padding: 2.5rem 1.25rem;
+        border-radius: var(--nx-radius-lg);
+        margin-top: 0.75rem;
+        margin-bottom: 2rem;
+    }
+
+        .nx-hero-section h1.display-3 {
+            font-size: clamp(1.75rem, 7vw, 2.5rem);
+            line-height: 1.2;
+        }
+
+        .nx-hero-section .lead {
+            font-size: 1rem;
+        }
+
+        .nx-hero-section .d-flex.flex-wrap.gap-3 {
+            gap: 0.75rem !important;
+        }
+
+        .nx-hero-section .nx-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Metrics strip stacks on xs */
+        .nx-hero-section .d-flex.flex-wrap.gap-4.mt-5 {
+            gap: 1rem !important;
+            margin-top: 1.5rem !important;
+        }
+
+        .nx-hero-section .border-start {
+            border-left: none !important;
+            padding-left: 0 !important;
+        }
+}
+
+/* ── Navbar – mobile drawer polish ── */
+@media (max-width: 991.98px) {
+    .nx-glass-nav {
+        padding: 0.5rem 0;
+    }
+
+    /* Collapsed navbar gets a card-like slide-down drawer */
+    #nexusNavbar {
+        background: var(--nx-surface);
+        border-top: 1px solid var(--nx-border);
+        border-radius: 0 0 var(--nx-radius-md) var(--nx-radius-md);
+        padding: 1rem;
+        margin-top: 0.5rem;
+        box-shadow: var(--nx-shadow-md);
+    }
+
+    .nx-nav-links .nav-link {
+        padding: 0.75rem 1rem !important;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Right controls stack vertically in the drawer */
+    #nexusNavbar .d-flex.align-items-center.gap-3 {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.75rem !important;
+        margin-top: 0.75rem;
+    }
+
+    #nexusNavbar .nx-cart-btn {
+        width: 100%;
+        border-radius: var(--nx-radius-sm);
+        height: 48px;
+        justify-content: center;
+    }
+
+    #nexusNavbar .nx-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 48px;
+    }
+
+    /* Show search in the drawer too */
+    #nexusNavbar .nx-nav-search {
+        display: block !important;
+        width: 100% !important;
+        margin-right: 0 !important;
+    }
+
+        #nexusNavbar .nx-nav-search input {
+            width: 100% !important;
+        }
+
+    .navbar-toggler {
+        min-width: 44px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+/* ── Plan Cards Grid – responsive stacking ── */
+/* xs: 1 col  |  md: 2 cols  |  lg: 3 cols  (Bootstrap row-cols handles this already via
+   row-cols-1 row-cols-md-2 row-cols-lg-3; just ensure card fills & touch targets are good) */
+@media (max-width: 575.98px) {
+    .nx-plan-card {
+        padding: 1.25rem !important;
+    }
+
+    .nx-price-amount {
+        font-size: 2rem;
+    }
+
+    /* Prevent card hover lift on touch devices */
+    @media (hover: none) {
+        .nx-plan-card:hover {
+            transform: none;
+            box-shadow: var(--nx-shadow-sm);
+        }
+    }
+}
+
+/* ── Checkout – summary sidebar stacks below form on mobile ── */
+@media (max-width: 991.98px) {
+    /* Unstick the order summary on mobile – it should scroll naturally */
+    .sticky-top[style*="top: 24px"] {
+        position: static !important;
+    }
+}
+
+/* ── Checkout – details hero padding ── */
+@media (max-width: 767.98px) {
+    .nx-details-hero {
+        padding: 1.75rem 1.25rem;
+    }
+}
+
+/* ── Fast Track / Search Banner – stack on mobile ── */
+@media (max-width: 991.98px) {
+    .card.rounded-4.p-4.mb-5 .row.align-items-center {
+        flex-direction: column;
+    }
+}
+
+/* ── Footer – single column on xs ── */
+@media (max-width: 575.98px) {
+    .nx-footer {
+        padding-top: 2.5rem;
+        padding-bottom: 1.5rem;
+        margin-top: 3rem;
+    }
+
+        .nx-footer .row.g-4 {
+            --bs-gutter-y: 1.5rem;
+        }
+
+    .nx-footer-sub {
+        flex-direction: column;
+        text-align: center;
+    }
+
+        .nx-footer-sub .d-flex.gap-3 {
+            justify-content: center;
+        }
+}
+
+/* ── Global Spacing – relative units at small screens ── */
+@media (max-width: 575.98px) {
+    html {
+        font-size: 14px;
+    }
+
+    /* Section padding uses rem so it scales with font-size */
+    section.py-5 {
+        padding-top: 2.5rem !important;
+        padding-bottom: 2.5rem !important;
+    }
+
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    html {
+        font-size: 15px;
+    }
+}
+
+/* ── Reduced-motion safety net ── */
+@media (prefers-reduced-motion: reduce) {
+    .nx-plan-card,
+    .nx-btn,
+    .nx-cart-btn,
+    .nx-nav-brand .nx-brand-mark,
+    .nx-fade-in {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .nx-fade-in {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ── Large Desktop (xl+) – max-width cap ── */
+@media (min-width: 1400px) {
+    .nx-hero-section {
+        padding: 5rem 3.5rem;
+    }
+}
+
+/* ==========================================================
+   MOBILE POLISH v2  (added after the responsive overhaul)
+   Fixes what the first overhaul did not cover: horizontal
+   overflow, iOS input zoom, touch hover states, notch safe
+   areas, tables, filter pills, dropdowns and small phones.
+   Keep this block at the very END of the file.
+   ========================================================== */
+
+/* ── Never let the page scroll sideways ── */
+html, body {
+    max-width: 100%;
+}
+
+img, svg, video, iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+.container, .container-fluid {
+    overflow-wrap: anywhere;
+}
+/* long emails / IDs wrap instead of overflowing */
+.font-mono, code, .nx-id {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* ── Notch / home-bar safe areas (needs viewport-fit=cover in the layout, harmless without) ── */
+@supports (padding: max(0px)) {
+    .nx-glass-nav .container,
+    .nx-glass-nav .container-fluid {
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .nx-footer {
+        padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    }
+}
+
+/* ── Phones and small tablets ── */
+@media (max-width: 767.98px) {
+
+    /* iOS zooms the page when an input is under 16px: keep inputs at 16px */
+    input, select, textarea,
+    .form-control, .form-select {
+        font-size: 16px !important;
+    }
+
+    /* Headings scale down so they never break the layout */
+    h1, .h1 {
+        font-size: clamp(1.6rem, 6.5vw, 2.1rem);
+    }
+
+    h2, .h2 {
+        font-size: clamp(1.4rem, 5.5vw, 1.75rem);
+    }
+
+    h3, .h3 {
+        font-size: clamp(1.2rem, 4.8vw, 1.45rem);
+    }
+
+    .display-1, .display-2, .display-3, .display-4 {
+        font-size: clamp(1.8rem, 8vw, 2.5rem);
+        line-height: 1.15;
+    }
+
+    .lead {
+        font-size: 1rem;
+    }
+
+    /* Tables that were not wrapped scroll inside themselves instead of widening the page */
+    table.table,
+    .nx-table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table-responsive table.table {
+        display: table;
+    }
+
+    /* Filter pills scroll sideways on their own, even without the wrapper div */
+    .nx-filter-bar {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+        .nx-filter-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+    .nx-filter-pill {
+        flex: 0 0 auto;
+        padding: 8px 16px;
+    }
+
+    /* Cards, spec boxes and panels get tighter padding */
+    .nx-spec-box {
+        padding: 1rem;
+    }
+
+    .nx-plan-card {
+        margin-top: 0.75rem;
+    }
+    /* room for the "popular" flag that sits above the card */
+    .plan-flag, .nx-plan-popular-badge {
+        font-size: 0.68rem;
+        padding: 4px 10px;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Search box does not grow on focus inside the drawer */
+    .nx-nav-search:focus-within {
+        width: 100% !important;
+    }
+
+    /* Dropdowns open full width inside the drawer instead of floating off-screen */
+    #nexusNavbar .dropdown-menu {
+        position: static !important;
+        transform: none !important;
+        width: 100%;
+        box-shadow: none;
+        border: 1px solid var(--nx-border);
+        animation: none;
+        margin-top: 0.25rem;
+    }
+
+    /* Button rows stack neatly */
+    .d-flex.gap-2 > .nx-btn,
+    .d-flex.gap-3 > .nx-btn {
+        flex: 1 1 100%;
+    }
+
+    /* Modals and offcanvas fit small screens */
+    .modal-dialog {
+        margin: 0.75rem;
+    }
+
+    .modal-content {
+        border-radius: var(--nx-radius-md);
+    }
+
+    /* Pagination wraps */
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    /* Details page hero text */
+    .nx-details-hero h1,
+    .nx-details-hero .display-5 {
+        font-size: clamp(1.5rem, 6vw, 2rem);
+    }
+
+    /* Footer columns centre and breathe */
+    .nx-footer h4, .nx-footer h5 {
+        margin-bottom: 0.75rem;
+    }
+
+    .nx-footer-links li {
+        margin-bottom: 0.6rem;
+    }
+}
+
+/* ── Very small phones (iPhone SE, 320-360px) ── */
+@media (max-width: 380px) {
+    html {
+        font-size: 13.5px;
+    }
+
+    .container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .nx-nav-brand {
+        font-size: 1.15rem;
+    }
+
+    .nx-brand-mark {
+        width: 24px;
+        height: 20px;
+    }
+
+    .nx-pulse-badge {
+        display: none;
+    }
+    /* the "online" pill needs too much room */
+    .nx-price-amount {
+        font-size: 1.75rem;
+    }
+
+    .nx-hero-section {
+        padding: 2rem 1rem;
+    }
+
+    .nx-btn {
+        padding: 0.7rem 1rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* ── Landscape phones: short screens ── */
+@media (max-height: 480px) and (orientation: landscape) {
+    .nx-hero-section {
+        padding: 1.5rem 1.25rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .nx-navbar-wrap {
+        position: static;
+    }
+    /* a sticky bar would eat a third of the screen */
+}
+
+/* ── Touch devices: no hover lift, no sticky hover colours ── */
+@media (hover: none) {
+    .nx-plan-card:hover,
+    .nx-spec-box:hover,
+    .nx-btn:hover,
+    .nx-cart-btn:hover {
+        transform: none;
+    }
+
+    .nx-plan-card:hover {
+        box-shadow: var(--nx-shadow-xs);
+        border-color: var(--nx-border);
+    }
+
+    .nx-btn:hover::after {
+        transform: rotate(30deg) translateX(-100%);
+    }
+
+    .dropdown-item:hover {
+        padding-left: 14px;
+    }
+
+    .nx-footer-links a:hover {
+        padding-left: 0;
+    }
+
+    .nx-btn:active {
+        transform: scale(0.98);
+    }
+    /* give a tap something to react to */
+    * {
+        -webkit-tap-highlight-color: rgba(15, 92, 77, 0.12);
+    }
+}
+
+/* ── Keyboard focus stays visible everywhere ── */
+.nx-btn:focus-visible,
+.nav-link:focus-visible,
+.nx-filter-pill:focus-visible,
+.nx-cart-btn:focus-visible {
+    outline: 3px solid rgba(15, 92, 77, 0.45);
+    outline-offset: 2px;
+}
+
+/* ── Print: hide navigation and decoration, keep content ── */
+@media print {
+    .nx-navbar-wrap, .nx-footer, .nx-hero-mesh, .nx-hero-grid-pattern, .nx-cart-btn {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+}
+
+@media (min-width: 992px) {
+    .navbar-toggler {
+        display: none !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .nx-nav-brand,
+    .nx-nav-links .nav-link,
+    .nx-glass-nav .nx-btn,
+    .nx-pulse-badge {
+        white-space: nowrap;
+    }
+
+    .nx-nav-search {
+        width: 190px;
+    }
+
+        .nx-nav-search:focus-within {
+            width: 230px;
+        }
+}
